@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.AllItemTooltips;
 import com.zurrtum.create.client.content.logistics.itemHatch.HatchFilterSlot;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
@@ -34,11 +35,13 @@ import plus.dragons.createdragonsplus.config.CDPClientConfig;
 import plus.dragons.createdragonsplus.data.map.CDPColoringCatalysts;
 import plus.dragons.createdragonsplus.network.ColoringCatalystSyncPayload;
 import plus.dragons.createdragonsplus.registry.CDPBlockEntities;
+import plus.dragons.createdragonsplus.registry.CDPItems;
 
 public final class CreateDragonsPlusClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CDPClientConfig.register();
+        AllItemTooltips.register(CDPItems.FLUID_HATCH.get());
         CDPFluidRenderers.register();
         BlockEntityBehaviour.addClient(
                 CDPBlockEntities.FLUID_HATCH.get(),

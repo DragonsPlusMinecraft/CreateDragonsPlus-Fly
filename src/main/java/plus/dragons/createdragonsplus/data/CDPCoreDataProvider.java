@@ -414,7 +414,13 @@ public final class CDPCoreDataProvider implements DataProvider {
         swimmable.add(MOD_ID + ":dragon_breath");
         swimmable.add(MOD_ID + ":flowing_dragon_breath");
         put(tag("create_dragons_plus", "item/not_applicable_for_coloring"), tagValues());
-        put(tag("create", "block/fan_transparent"), tagValues("minecraft:dragon_head", "minecraft:dragon_wall_head"));
+        put(
+                tag("create", "block/fan_transparent"),
+                tagValues(
+                        "minecraft:dragon_head",
+                        "minecraft:dragon_wall_head",
+                        "minecraft:sand",
+                        "#create_dragons_plus:fan_processing_catalysts/sanding"));
         put(tag("create", "item/packages"), tagValues(MOD_ID + ":rare_blaze_package", MOD_ID + ":rare_marble_gate_package"));
         put(tag("minecraft", "block/mineable/pickaxe"), tagValues(MOD_ID + ":fluid_hatch"));
 
