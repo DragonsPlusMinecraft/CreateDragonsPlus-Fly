@@ -18,80 +18,44 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import net.minecraft.Util;
-import net.minecraft.util.Unit;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig.Type;
-import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.zurrtum.create.catnip.config.Builder;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 
-public class CDPConfig {
-    private static final CDPCommonConfig COMMON_CONFIG = new CDPCommonConfig();
-    private static final CDPClientConfig CLIENT_CONFIG = new CDPClientConfig();
-    private static final CDPServerConfig SERVER_CONFIG = new CDPServerConfig();
-    private static ModConfigSpec COMMON_SPEC;
-    private static ModConfigSpec CLIENT_SPEC;
-    private static ModConfigSpec SERVER_SPEC;
+public final class CDPConfig {
+    private static volatile CDPCommonConfig common;
+    private static volatile CDPServerConfig server;
 
-    public CDPConfig(ModContainer container) {
-        COMMON_SPEC = Util.make(new ModConfigSpec.Builder().configure(builder -> {
-            COMMON_CONFIG.registerAll(builder);
-            return Unit.INSTANCE;
-        }).getValue(), spec -> container.registerConfig(Type.COMMON, spec));
-        CLIENT_SPEC = Util.make(new ModConfigSpec.Builder().configure(builder -> {
-            CLIENT_CONFIG.registerAll(builder);
-            return Unit.INSTANCE;
-        }).getValue(), spec -> container.registerConfig(Type.CLIENT, spec));
-        SERVER_SPEC = Util.make(new ModConfigSpec.Builder().configure(builder -> {
-            SERVER_CONFIG.registerAll(builder);
-            return Unit.INSTANCE;
-        }).getValue(), spec -> container.registerConfig(Type.SERVER, spec));
+    private CDPConfig() {}
+
+    public static synchronized void registerCommonAndServer() {
+        if (common != null) {
+            return;
+        }
+        common = Builder.create(CDPCommonConfig::new, CreateDragonsPlus.ID, "common");
+        server = Builder.create(CDPServerConfig::new, CreateDragonsPlus.ID, "server");
+    }
+
+    public static synchronized void reloadServer() {
+        server = Builder.create(CDPServerConfig::new, CreateDragonsPlus.ID, "server");
     }
 
     public static CDPCommonConfig common() {
-        return COMMON_CONFIG;
-    }
-
-    public static CDPClientConfig client() {
-        return CLIENT_CONFIG;
+        return common;
     }
 
     public static CDPServerConfig server() {
-        return SERVER_CONFIG;
+        return server;
     }
 
     public static CDPFeaturesConfig features() {
-        return COMMON_CONFIG.features;
+        return common.features;
     }
 
     public static CDPRecipesConfig recipes() {
-        return SERVER_CONFIG.recipes;
+        return server.recipes;
     }
 
     public static CDPDyeFluidConfig dyeFluid() {
-        return SERVER_CONFIG.dyeFluid;
-    }
-
-    @SubscribeEvent
-    public void onLoad(ModConfigEvent.Loading event) {
-        var spec = event.getConfig().getSpec();
-        if (spec == COMMON_SPEC)
-            COMMON_CONFIG.onLoad();
-        else if (spec == CLIENT_SPEC)
-            CLIENT_CONFIG.onLoad();
-        else if (spec == SERVER_SPEC)
-            SERVER_CONFIG.onLoad();
-    }
-
-    @SubscribeEvent
-    public void onReload(ModConfigEvent.Reloading event) {
-        var spec = event.getConfig().getSpec();
-        if (spec == COMMON_SPEC)
-            COMMON_CONFIG.onReload();
-        else if (spec == CLIENT_SPEC)
-            CLIENT_CONFIG.onReload();
-        else if (spec == SERVER_SPEC)
-            SERVER_CONFIG.onReload();
+        return server.dyeFluid;
     }
 }

@@ -18,35 +18,18 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
-public class CDPDyeFluidConfig extends ConfigBase {
-    public final ConfigBool dyeFluidBlockContactColorsItems = b(true,
-            "dyeFluidBlockContactColorsItems",
-            Comments.dyeFluidBlockContactColorsItems);
-    public final ConfigBool dyeFluidBlockContactColorsLivingEntities = b(true,
-            "dyeFluidBlockContactColorsLivingEntities",
-            Comments.dyeFluidBlockContactColorsLivingEntities);
-    public final ConfigBool dyeFluidBlockContactConsumesSource = b(false,
-            "dyeFluidBlockContactConsumesSource",
-            Comments.dyeFluidBlockContactConsumesSource);
-    public final ConfigBool dyeFluidOpenPipeColorsItems = b(true,
-            "dyeFluidOpenPipeColorsItems",
-            Comments.dyeFluidOpenPipeColorsItems);
-    public final ConfigBool dyeFluidOpenPipeColorsLivingEntities = b(true,
-            "dyeFluidOpenPipeColorsLivingEntities",
-            Comments.dyeFluidOpenPipeColorsLivingEntities);
+public final class CDPDyeFluidConfig extends ConfigBase {
+    public final ConfigBool dyeFluidBlockContactColorsItems = b(true, "dyeFluidBlockContactColorsItems", "Color item entities touching a dye-fluid source");
+    public final ConfigBool dyeFluidBlockContactColorsLivingEntities = b(
+            true, "dyeFluidBlockContactColorsLivingEntities", "Color living entities touching a dye-fluid source");
+    public final ConfigBool dyeFluidBlockContactConsumesSource = b(false, "dyeFluidBlockContactConsumesSource", "Consume a dye-fluid source after a successful coloring");
+    public final ConfigBool dyeFluidOpenPipeColorsItems = b(true, "dyeFluidOpenPipeColorsItems", "Color item entities sprayed by an open pipe");
+    public final ConfigBool dyeFluidOpenPipeColorsLivingEntities = b(true, "dyeFluidOpenPipeColorsLivingEntities", "Color living entities sprayed by an open pipe");
 
     @Override
     public String getName() {
         return "dyeFluid";
-    }
-
-    static class Comments {
-        static final String dyeFluidBlockContactColorsItems = "If Dye Fluid source blocks should color Item Entities on contact";
-        static final String dyeFluidBlockContactColorsLivingEntities = "If Dye Fluid source blocks should color Living Entities and their equipment on contact";
-        static final String dyeFluidBlockContactConsumesSource = "If a Dye Fluid source block should be consumed after it successfully colors an entity";
-        static final String dyeFluidOpenPipeColorsItems = "If Dye Fluid from an Open Pipe should color Item Entities";
-        static final String dyeFluidOpenPipeColorsLivingEntities = "If Dye Fluid from an Open Pipe should color Living Entities and their equipment";
     }
 }

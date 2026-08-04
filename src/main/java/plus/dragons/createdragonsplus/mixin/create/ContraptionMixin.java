@@ -18,47 +18,38 @@
 
 package plus.dragons.createdragonsplus.mixin.create;
 
-import static plus.dragons.createdragonsplus.common.fluids.WaterAndLavaLoggedBlock.FLUID;
-
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.contraptions.Contraption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import plus.dragons.createdragonsplus.common.fluids.WaterAndLavaLoggedBlock;
+import plus.dragons.createdragonsplus.common.fluids.WaterAndLavaLoggedBlock.ContainedFluid;
 
+/** Preserves enum-based water/lava logging while Create contraptions assemble and disassemble. */
 @Mixin(Contraption.class)
 public abstract class ContraptionMixin {
-    @Inject(method = "removeBlocksFromWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z", shift = At.Shift.AFTER))
-    private void removeBlocksFromWorld$fixRemoveBlockLeaveNoFluid(Level world, BlockPos offset, CallbackInfo ci, @Local Block blockIn, @Local BlockState oldState, @Local(ordinal = 1) BlockPos add) {
-        if (blockIn instanceof WaterAndLavaLoggedBlock && oldState.hasProperty(FLUID)
-                && oldState.getValue(FLUID) != WaterAndLavaLoggedBlock.ContainedFluid.EMPTY) {
-            var f = oldState.getValue(FLUID);
-            int flags = Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE
-                    | Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE;
-            if (f == WaterAndLavaLoggedBlock.ContainedFluid.WATER)
-                world.setBlock(add, Blocks.WATER.defaultBlockState(), flags);
-            else world.setBlock(add, Blocks.LAVA.defaultBlockState(), flags);
+    @ModifyArg(method = "removeBlocksFromWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z", ordinal = 1), index = 1)
+    private BlockState createDragonsPlus$leaveContainedFluid(
+            BlockState replacement, @Local(name = "oldState") BlockState oldState) {
+        if (oldState.getBlock() instanceof WaterAndLavaLoggedBlock
+                && oldState.hasProperty(WaterAndLavaLoggedBlock.FLUID)) {
+            ContainedFluid contained = oldState.getValue(WaterAndLavaLoggedBlock.FLUID);
+            if (contained != ContainedFluid.EMPTY) {
+                return contained.legacyBlock();
+            }
         }
+        return replacement;
     }
 
     @ModifyArg(method = "addBlocksToWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"), index = 1)
-    private BlockState addBlocksToWorld$fixAddBlocksToWorldIgnoreFluid(BlockState state, @Local(ordinal = 0) BlockPos targetPos, @Local(ordinal = 0, argsOnly = true) Level world) {
-        var result = state;
-        if (state.getBlock() instanceof WaterAndLavaLoggedBlock
-                && state.hasProperty(FLUID)) {
-            FluidState fluidState = world.getFluidState(targetPos);
-            result = state.setValue(FLUID, fluidState.getType() == Fluids.WATER ? WaterAndLavaLoggedBlock.ContainedFluid.WATER : fluidState.getType() == Fluids.LAVA ? WaterAndLavaLoggedBlock.ContainedFluid.LAVA : WaterAndLavaLoggedBlock.ContainedFluid.EMPTY);
-        }
-        return result;
+    private BlockState createDragonsPlus$adoptFluidAtDestination(
+            BlockState state,
+            @Local(name = "targetPos") BlockPos targetPos,
+            @Local(argsOnly = true) Level level) {
+        return WaterAndLavaLoggedBlock.withFluid(level, state, targetPos);
     }
 }

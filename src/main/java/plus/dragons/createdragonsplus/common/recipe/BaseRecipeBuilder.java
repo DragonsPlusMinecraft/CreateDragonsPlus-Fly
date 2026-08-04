@@ -22,26 +22,32 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.impl.datagen.FabricDataGenHelper;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.common.conditions.NotCondition;
-import net.neoforged.neoforge.common.conditions.OrCondition;
-import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
+import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
 
-public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecipeBuilder<R, ?>> implements Consumer<RecipeOutput> {
+/**
+ * Loader-neutral base for downstream recipe builders.
+ *
+ * <p>Conditions are attached to the recipe object through Fabric's datagen condition carrier and are emitted as
+ * {@code fabric:load_conditions} by {@code FabricRecipeProvider}.
+ */
+public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecipeBuilder<R, ?>>
+        implements Consumer<RecipeOutput> {
     protected final @Nullable String directory;
-    protected final List<ICondition> conditions = new ArrayList<>();
-    protected @Nullable ResourceLocation id;
+    protected final List<ResourceCondition> conditions = new ArrayList<>();
+    protected @Nullable Identifier id;
 
     protected BaseRecipeBuilder(@Nullable String directory) {
         this.directory = directory;
@@ -59,92 +65,80 @@ public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecip
         return directory;
     }
 
-    public @Nullable ResourceLocation getId() {
+    public @Nullable Identifier getId() {
         return id;
+    }
+
+    public List<ResourceCondition> getConditions() {
+        return List.copyOf(conditions);
     }
 
     @Override
     public final void accept(RecipeOutput output) {
-        var holder = this.build();
-        var id = this.directory == null
-                ? holder.id()
-                : holder.id().withPrefix(this.directory + "/");
-        var conditions = this.conditions.toArray(ICondition[]::new);
-        output.accept(id, holder.value(), this.buildAdvancement(), conditions);
+        RecipeHolder<R> holder = build();
+        Identifier identifier = holder.id().identifier();
+        if (directory != null) {
+            identifier = identifier.withPrefix(directory + "/");
+        }
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, identifier);
+        if (!conditions.isEmpty()) {
+            FabricDataGenHelper.addConditions(holder.value(), conditions.toArray(ResourceCondition[]::new));
+        }
+        output.accept(key, holder.value(), buildAdvancement());
     }
 
-    public B withId(ResourceLocation id) {
+    public B withId(Identifier id) {
         this.id = id;
         return builder();
     }
 
-    public B withCondition(ICondition condition) {
-        this.conditions.add(condition);
+    public B withCondition(ResourceCondition condition) {
+        conditions.add(condition);
         return builder();
     }
 
-    public final B withoutCondition(ICondition condition) {
-        this.conditions.add(new NotCondition(condition));
-        return builder();
+    public final B withoutCondition(ResourceCondition condition) {
+        return withCondition(ResourceConditions.not(condition));
     }
 
-    public final B withAllCondition(ICondition... conditions) {
+    public final B withAllCondition(ResourceCondition... conditions) {
         Collections.addAll(this.conditions, conditions);
         return builder();
     }
 
-    public final B withAnyCondition(ICondition... conditions) {
-        this.conditions.add(new OrCondition(List.of(conditions)));
-        return builder();
+    public final B withAnyCondition(ResourceCondition... conditions) {
+        return withCondition(ResourceConditions.or(conditions));
     }
 
     public final B withMod(String mod) {
-        this.withCondition(new ModLoadedCondition(mod));
-        return builder();
+        return withCondition(ResourceConditions.allModsLoaded(mod));
     }
 
     public final B withoutMod(String mod) {
-        this.withoutCondition(new ModLoadedCondition(mod));
-        return builder();
+        return withoutCondition(ResourceConditions.allModsLoaded(mod));
     }
 
-    public final B withItem(ResourceLocation location) {
-        this.withCondition(new ItemExistsCondition(location));
-        return builder();
+    public final B withItem(Identifier location) {
+        return withCondition(ResourceConditions.registryContains(ResourceKey.create(Registries.ITEM, location)));
     }
 
-    public final B withItem(DeferredHolder<Item, ?> item) {
-        this.withCondition(new ItemExistsCondition(item.getId()));
-        return builder();
+    public final B withItem(CDPRegistryEntry<? extends Item> item) {
+        return withItem(item.getId());
     }
 
-    public final B withoutItem(ResourceLocation location) {
-        this.withoutCondition(new ItemExistsCondition(location));
-        return builder();
+    public final B withoutItem(Identifier location) {
+        return withoutCondition(ResourceConditions.registryContains(ResourceKey.create(Registries.ITEM, location)));
     }
 
-    public final B withoutItem(DeferredHolder<Item, ?> item) {
-        this.withoutCondition(new ItemExistsCondition(item.getId()));
-        return builder();
-    }
-
-    public final B withTag(ResourceLocation location) {
-        this.withoutCondition(new TagEmptyCondition(location));
-        return builder();
+    public final B withoutItem(CDPRegistryEntry<? extends Item> item) {
+        return withoutItem(item.getId());
     }
 
     public final B withTag(TagKey<Item> tag) {
-        this.withoutCondition(new TagEmptyCondition(tag));
-        return builder();
-    }
-
-    public final B withoutTag(ResourceLocation location) {
-        this.withCondition(new TagEmptyCondition(location));
-        return builder();
+        return withCondition(ResourceConditions.tagsPopulated(tag));
     }
 
     public final B withoutTag(TagKey<Item> tag) {
-        this.withCondition(new TagEmptyCondition(tag));
-        return builder();
+        return withoutCondition(ResourceConditions.tagsPopulated(tag));
     }
 }

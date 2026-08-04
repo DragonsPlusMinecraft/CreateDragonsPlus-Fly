@@ -18,10 +18,10 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.sanding;
 
-import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
-import com.simibubi.create.foundation.recipe.RecipeApplier;
+import com.zurrtum.create.AllRecipeTypes;
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.foundation.item.ItemHelper;
+import com.zurrtum.create.foundation.recipe.RecipeApplier;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.List;
 import java.util.Set;
@@ -31,7 +31,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -40,116 +39,122 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import plus.dragons.createdragonsplus.common.kinetics.fan.DynamicParticleFanProcessingType;
-import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingFanProcessingType.ParticleData;
-import plus.dragons.createdragonsplus.common.registry.CDPBlocks;
-import plus.dragons.createdragonsplus.common.registry.CDPRecipes;
+import plus.dragons.createdragonsplus.common.recipe.CDPRecipeAccess;
 import plus.dragons.createdragonsplus.config.CDPConfig;
-import plus.dragons.createdragonsplus.integration.CDPIntegrationContributions;
+import plus.dragons.createdragonsplus.registry.CDPRecipes;
+import plus.dragons.createdragonsplus.registry.CDPTags;
 
-public class SandingFanProcessingType implements DynamicParticleFanProcessingType<ParticleData> {
+public final class SandingFanProcessingType
+        implements DynamicParticleFanProcessingType<SandingFanProcessingType.ParticleData> {
     @Override
     public boolean isValidAt(Level level, BlockPos pos) {
-        if (!CDPConfig.recipes().enableBulkSanding.get())
-            return false;
-        var state = level.getBlockState(pos);
-        if (state.is(CDPBlocks.MOD_TAGS.fanSandingCatalysts)) return true;
-        return CDPIntegrationContributions.isSandingCatalyst(level, pos);
+        return CDPConfig.recipes().enableBulkSanding.get() && level.getBlockState(pos).is(CDPTags.FAN_SANDING_CATALYSTS);
     }
 
     @Override
     public int getPriority() {
-        return 700; // Should be greater than Bulk Freezing
+        return 700;
     }
 
     @Override
     public boolean canProcess(ItemStack stack, Level level) {
-        if (!CDPConfig.recipes().enableBulkSanding.get())
+        if (!CDPConfig.recipes().enableBulkSanding.get()) {
             return false;
-        var recipeManager = level.getRecipeManager();
-        var input = new SingleRecipeInput(stack);
-        var recipe = recipeManager
-                .getRecipeFor((RecipeType<? extends StandardProcessingRecipe<SingleRecipeInput>>) CDPRecipes.SANDING.getType(), input, level)
-                .or(() -> recipeManager.getRecipeFor(AllRecipeTypes.SANDPAPER_POLISHING.getType(), input, level))
-                .filter(AllRecipeTypes.CAN_BE_AUTOMATED);
-        if (recipe.isPresent())
-            return true;
-        return CDPIntegrationContributions.canSandByCompat(stack, level);
+        }
+        SingleRecipeInput input = new SingleRecipeInput(stack);
+        return CDPRecipeAccess.getFirst(level, CDPRecipes.SANDING.getType(), input).isPresent()
+                || CDPRecipeAccess.getAll(level, AllRecipeTypes.SANDPAPER_POLISHING).stream()
+                        .filter(recipe -> recipe.value().matches(input, level))
+                        .filter(AllRecipeTypes.CAN_BE_AUTOMATED)
+                        .findFirst()
+                        .isPresent();
     }
 
     @Override
     public @Nullable List<ItemStack> process(ItemStack stack, Level level) {
-        var recipeManager = level.getRecipeManager();
-        var input = new SingleRecipeInput(stack);
-        return recipeManager
-                .getRecipeFor((RecipeType<? extends StandardProcessingRecipe<SingleRecipeInput>>) CDPRecipes.SANDING.getType(), input, level)
-                .or(() -> recipeManager.getRecipeFor(AllRecipeTypes.SANDPAPER_POLISHING.getType(), input, level))
+        SingleRecipeInput input = new SingleRecipeInput(stack);
+        var cdp = CDPRecipeAccess.getFirst(level, CDPRecipes.SANDING.getType(), input);
+        if (cdp.isPresent()) {
+            return RecipeApplier.applyRecipeOn(
+                    level.getRandom(), stack.getCount(), input, cdp.get().value());
+        }
+        return CDPRecipeAccess.getAll(level, AllRecipeTypes.SANDPAPER_POLISHING).stream()
+                .filter(recipe -> recipe.value().matches(input, level))
                 .filter(AllRecipeTypes.CAN_BE_AUTOMATED)
-                .map(recipe -> RecipeApplier.applyRecipeOn(level, stack, recipe.value(), false))
-                .or(() -> CDPIntegrationContributions.processSandingByCompat(stack, level))
+                .findFirst()
+                .map(recipe -> ItemHelper.multipliedOutput(
+                        recipe.value().assemble(input, level.registryAccess()), stack.getCount()))
                 .orElse(null);
     }
 
     @Override
     public @Nullable ParticleData getParticleDataAt(Level level, BlockPos pos) {
-        var state = level.getBlockState(pos);
+        BlockState state = level.getBlockState(pos);
         int color = 0xDBD3A0;
-        if (state.getBlock() instanceof FallingBlock falling)
+        if (state.getBlock() instanceof FallingBlock falling) {
             color = falling.getDustColor(state, level, pos);
+        }
         return new ParticleData(state, color);
     }
 
     @Override
     public void spawnProcessingParticles(Level level, Vec3 pos, @Nullable ParticleData data) {
         if (level.random.nextInt(8) == 0) {
-            var state = data == null ? Blocks.SAND.defaultBlockState() : data.state;
-            level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
+            BlockState state = data == null ? Blocks.SAND.defaultBlockState() : data.state;
+            level.addParticle(
+                    new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
                     pos.x + (level.random.nextFloat() - .5f) * .5f,
                     pos.y + .5f,
                     pos.z + (level.random.nextFloat() - .5f) * .5f,
-                    0, 0, 0);
+                    0,
+                    0,
+                    0);
         }
-        if (data != null)
+        if (data != null) {
             data.playSound(level, pos);
+        }
     }
 
     @Override
     public void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random, @Nullable ParticleData data) {
         int color = data == null ? 0xDBD3A0 : data.color;
-        var state = data == null ? Blocks.SAND.defaultBlockState() : data.state;
+        BlockState state = data == null ? Blocks.SAND.defaultBlockState() : data.state;
         particleAccess.setColor(color);
         particleAccess.setAlpha(1f);
-        if (random.nextInt(32) == 0)
+        if (random.nextInt(32) == 0) {
             particleAccess.spawnExtraParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state), 0);
+        }
     }
 
     @Override
     public void affectEntity(Entity entity, Level level) {
-        if (level.isClientSide)
-            return;
-        entity.extinguishFire();
+        if (!level.isClientSide()) {
+            entity.extinguishFire();
+        }
     }
 
-    public static class ParticleData {
+    public static final class ParticleData {
         private final BlockState state;
         private final int color;
-        private final Set<BlockPos> playedSoundPos = new ObjectArraySet<>();
+        private final Set<BlockPos> playedSoundPositions = new ObjectArraySet<>();
 
         public ParticleData(BlockState state, int color) {
             this.state = state;
             this.color = color;
         }
 
-        public void playSound(Level level, Vec3 pos) {
+        private void playSound(Level level, Vec3 pos) {
             if (level.getGameTime() % 7 == 0) {
-                // Play sound only once per block pos
-                if (playedSoundPos.add(BlockPos.containing(pos))) {
-                    AllSoundEvents.SANDING_SHORT.playAt(level, pos,
-                            0.3F + 0.1F * level.random.nextFloat(),
-                            0.9F + 0.2F * level.random.nextFloat(),
+                if (playedSoundPositions.add(BlockPos.containing(pos))) {
+                    AllSoundEvents.SANDING_SHORT.playAt(
+                            level,
+                            pos,
+                            0.3f + 0.1f * level.random.nextFloat(),
+                            0.9f + 0.2f * level.random.nextFloat(),
                             true);
                 }
-            } else if (!playedSoundPos.isEmpty()) {
-                playedSoundPos.clear();
+            } else {
+                playedSoundPositions.clear();
             }
         }
     }

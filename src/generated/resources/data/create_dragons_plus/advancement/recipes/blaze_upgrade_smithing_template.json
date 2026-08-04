@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "create_dragons_plus:config_feature",
+      "condition": "create_dragons_plus:config_feature",
       "feature": "create_dragons_plus:item/blaze_upgrade_smithing_template"
     }
   ],
@@ -18,7 +18,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "create_dragons_plus:blaze_upgrade_smithing_template"
+        "recipe": "create_dragons_plus:crafting/blaze_upgrade_smithing_template"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -31,7 +31,7 @@
   ],
   "rewards": {
     "recipes": [
-      "create_dragons_plus:blaze_upgrade_smithing_template"
+      "create_dragons_plus:crafting/blaze_upgrade_smithing_template"
     ]
   },
   "sends_telemetry_event": true

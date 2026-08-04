@@ -1,9 +1,7 @@
 {
   "type": "create_dragons_plus:ending",
   "ingredients": [
-    {
-      "tag": "c:leathers"
-    }
+    "#c:leathers"
   ],
   "results": [
     {

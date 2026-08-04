@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "plus.dragons.createdragonsplus.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "create.AirFlowParticleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

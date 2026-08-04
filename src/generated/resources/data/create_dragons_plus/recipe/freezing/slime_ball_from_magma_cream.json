@@ -1,9 +1,7 @@
 {
   "type": "create_dragons_plus:freezing",
   "ingredients": [
-    {
-      "item": "minecraft:magma_cream"
-    }
+    "minecraft:magma_cream"
   ],
   "results": [
     {

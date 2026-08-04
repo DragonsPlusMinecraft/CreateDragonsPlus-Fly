@@ -1,9 +1,7 @@
 {
   "type": "create_dragons_plus:ending",
   "ingredients": [
-    {
-      "item": "minecraft:apple"
-    }
+    "minecraft:apple"
   ],
   "results": [
     {

@@ -18,12 +18,14 @@
 
 package plus.dragons.createdragonsplus.common.registry;
 
-import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
 import org.jetbrains.annotations.Nullable;
-import plus.dragons.createdragonsplus.common.CDPCommon;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.common.behaviours.BehaviourProvider;
 
-public class CDPCapabilities {
-    public static final BlockCapability<BehaviourProvider, @Nullable Void> BEHAVIOUR_PROVIDER = BlockCapability
-            .createVoid(CDPCommon.asResource("behaviour_provider"), BehaviourProvider.class);
+/** Fabric replacements for the public block capabilities exposed by earlier releases. */
+public final class CDPCapabilities {
+    public static final BlockApiLookup<BehaviourProvider, @Nullable Void> BEHAVIOUR_PROVIDER = BlockApiLookup.get(CreateDragonsPlus.id("behaviour_provider"), BehaviourProvider.class, Void.class);
+
+    private CDPCapabilities() {}
 }

@@ -18,19 +18,17 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan;
 
-import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import org.jetbrains.annotations.Nullable;
 
 public interface AirCurrentSegmentAccess {
     @Nullable
-    FanProcessingType getType();
+    FanProcessingType createDragonsPlus$getType();
 
-    int getStartOffset();
+    int createDragonsPlus$getEndOffset();
 
-    int getEndOffset();
+    <T> @Nullable T createDragonsPlus$getParticleData(DynamicParticleFanProcessingType<T> type);
 
-    @Nullable
-    <T> T getParticleData(DynamicParticleFanProcessingType<T> type);
-
-    <T> void setParticleData(DynamicParticleFanProcessingType<T> type, @Nullable T particleData);
+    <T> void createDragonsPlus$setParticleData(
+            DynamicParticleFanProcessingType<T> type, @Nullable T particleData);
 }

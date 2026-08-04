@@ -18,75 +18,61 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import net.createmod.catnip.config.ConfigBase;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import java.util.Set;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.CustomValue;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnmodifiableView;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 
 public class FeaturesConfig extends ConfigBase {
-    private static final ConcurrentHashMap<ResourceLocation, ConfigFeature> FEATURES = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, ConfigFeature> FEATURES_VIEW = Collections.unmodifiableMap(FEATURES);
-    protected final String modid;
+    private static final Map<Identifier, ConfigFeature> FEATURES = new LinkedHashMap<>();
+    protected final String modId;
 
-    public FeaturesConfig(String modid) {
-        this.modid = modid;
+    protected FeaturesConfig(String modId) {
+        this.modId = modId;
     }
 
-    public static @UnmodifiableView Map<ResourceLocation, ConfigFeature> getFeatures() {
-        return FEATURES_VIEW;
+    public static Map<Identifier, ConfigFeature> getFeatures() {
+        return Collections.unmodifiableMap(FEATURES);
     }
 
-    public static boolean isFeatureEnabled(ResourceLocation id) {
-        return FEATURES.containsKey(id) && FEATURES.get(id).get();
-    }
-
-    protected @Nullable Boolean getFeatureOverride(ResourceLocation id) {
-        String key = id.toString();
-        Boolean override = null;
-        for (var mod : ModList.get().getMods()) {
-            var properties = mod.getModProperties();
-            if (properties.get(key) instanceof Boolean flag) {
-                override = flag;
-            }
-        }
-        return override;
+    public static boolean isFeatureEnabled(Identifier id) {
+        ConfigFeature feature = FEATURES.get(id);
+        return feature != null && feature.get();
     }
 
     protected ConfigFeature feature(boolean enabled, String name, String... comment) {
         return new ConfigFeature(name, enabled, comment);
     }
 
-    public class ConfigFeature extends ConfigBool implements ICondition {
-        public static final MapCodec<ConfigFeature> CODEC = ResourceLocation.CODEC.comapFlatMap(
-                id -> FEATURES.containsKey(id)
-                        ? DataResult.success(FEATURES.get(id))
-                        : DataResult.error(() -> "No config features with id [" + id + "] exists"),
-                ConfigFeature::getId).fieldOf("feature");
-        private final ResourceLocation id;
-        private final @Nullable Boolean override;
+    public final class ConfigFeature extends ConfigBool {
+        private final Identifier id;
+        private final Set<String> metadataKeys = new LinkedHashSet<>();
+        private @Nullable Boolean override;
 
-        public ConfigFeature(String name, boolean def, String... comment) {
-            super(name, def, comment);
-            this.id = ResourceLocation.fromNamespaceAndPath(modid, name);
-            this.override = getFeatureOverride(this.id);
-            if (FEATURES.containsKey(id))
-                throw new IllegalStateException("Config features with id [" + id + "] already registered");
-            FEATURES.put(id, this);
+        private ConfigFeature(String name, boolean defaultValue, String... comment) {
+            super(name, defaultValue, comment);
+            id = Identifier.fromNamespaceAndPath(modId, name);
+            metadataKeys.add(id.toString());
+            putFeature(id, this);
+            resolveOverride();
         }
 
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return id;
         }
 
         public ConfigFeature addAlias(String name) {
-            FEATURES.put(ResourceLocation.fromNamespaceAndPath(modid, name), this);
+            Identifier alias = Identifier.fromNamespaceAndPath(modId, name);
+            metadataKeys.add(alias.toString());
+            putFeature(alias, this);
+            resolveOverride();
             return this;
         }
 
@@ -95,14 +81,42 @@ public class FeaturesConfig extends ConfigBase {
             return override == null ? super.get() : override;
         }
 
-        @Override
-        public boolean test(IContext context) {
-            return get();
+        private void resolveOverride() {
+            Boolean selected = null;
+            String selectedBy = null;
+            for (var mod : FabricLoader.getInstance().getAllMods().stream()
+                    .sorted((left, right) -> left.getMetadata()
+                            .getId()
+                            .compareTo(right.getMetadata().getId()))
+                    .toList()) {
+                for (String key : metadataKeys) {
+                    CustomValue value = mod.getMetadata().getCustomValue(key);
+                    if (value == null || value.getType() != CustomValue.CvType.BOOLEAN) {
+                        continue;
+                    }
+                    boolean candidate = value.getAsBoolean();
+                    if (selected != null && selected != candidate) {
+                        CreateDragonsPlus.LOGGER.warn(
+                                "Feature {} is overridden by both {}={} and {}={}; sorted mod-id order selects {}",
+                                id,
+                                selectedBy,
+                                selected,
+                                mod.getMetadata().getId(),
+                                candidate,
+                                mod.getMetadata().getId());
+                    }
+                    selected = candidate;
+                    selectedBy = mod.getMetadata().getId();
+                }
+            }
+            override = selected;
         }
+    }
 
-        @Override
-        public MapCodec<? extends ICondition> codec() {
-            return CODEC;
+    private static void putFeature(Identifier id, ConfigFeature value) {
+        ConfigFeature previous = FEATURES.putIfAbsent(id, value);
+        if (previous != null && previous != value) {
+            throw new IllegalStateException("Duplicate config feature: " + id);
         }
     }
 

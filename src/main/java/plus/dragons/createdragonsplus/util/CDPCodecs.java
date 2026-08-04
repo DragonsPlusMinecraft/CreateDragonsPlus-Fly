@@ -23,9 +23,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
 
-public class CDPCodecs {
+public final class CDPCodecs {
     public static final MapCodec<Stat<?>> STAT = BuiltInRegistries.STAT_TYPE.byNameCodec()
             .dispatchMap(Stat::getType, CDPCodecs::stat);
+
+    private CDPCodecs() {}
 
     public static <T> MapCodec<Stat<T>> stat(StatType<T> type) {
         return type.getRegistry().byNameCodec().xmap(type::get, Stat::getValue).fieldOf("value");

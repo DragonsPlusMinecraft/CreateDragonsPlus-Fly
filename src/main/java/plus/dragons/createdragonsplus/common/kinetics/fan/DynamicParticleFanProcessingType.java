@@ -18,7 +18,7 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan;
 
-import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -33,10 +33,12 @@ public interface DynamicParticleFanProcessingType<T> extends FanProcessingType {
 
     void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random, @Nullable T particleData);
 
+    @Override
     default void spawnProcessingParticles(Level level, Vec3 pos) {
         spawnProcessingParticles(level, pos, null);
     }
 
+    @Override
     default void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random) {
         morphAirFlow(particleAccess, random, null);
     }

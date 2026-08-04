@@ -18,34 +18,43 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.ending;
 
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.level.Level;
-import plus.dragons.createdragonsplus.common.registry.CDPRecipes;
+import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
+import java.util.List;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import plus.dragons.createdragonsplus.common.kinetics.fan.SimpleFanRecipeSerializer;
+import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
-public class EndingRecipe extends StandardProcessingRecipe<SingleRecipeInput> {
-    public EndingRecipe(ProcessingRecipeParams params) {
-        super(CDPRecipes.ENDING, params);
+public record EndingRecipe(List<ProcessingOutput> results, List<Ingredient> ingredients)
+        implements CreateSingleStackRollableRecipe {
+    public EndingRecipe {
+        results = List.copyOf(results);
+        ingredients = List.copyOf(ingredients);
+        if (ingredients.size() != 1) {
+            throw new IllegalArgumentException("Ending recipes require exactly one ingredient");
+        }
     }
 
     @Override
-    protected int getMaxInputCount() {
-        return 1;
+    public Ingredient ingredient() {
+        return ingredients.getFirst();
     }
 
     @Override
-    protected int getMaxOutputCount() {
-        return 12;
+    public RecipeSerializer<EndingRecipe> getSerializer() {
+        return CDPRecipes.ENDING.getSerializer();
     }
 
     @Override
-    public boolean matches(SingleRecipeInput input, Level level) {
-        return getIngredients().getFirst().test(input.item());
+    public RecipeType<EndingRecipe> getType() {
+        return CDPRecipes.ENDING.getType();
     }
 
-    public static StandardProcessingRecipe.Builder<EndingRecipe> builder(ResourceLocation id) {
-        return new StandardProcessingRecipe.Builder<>(EndingRecipe::new, id);
+    public static final class Serializer extends SimpleFanRecipeSerializer<EndingRecipe> {
+        public Serializer() {
+            super(EndingRecipe::new);
+        }
     }
 }

@@ -1,9 +1,7 @@
 {
   "type": "create_dragons_plus:freezing",
   "ingredients": [
-    {
-      "item": "minecraft:blaze_rod"
-    }
+    "minecraft:blaze_rod"
   ],
   "results": [
     {

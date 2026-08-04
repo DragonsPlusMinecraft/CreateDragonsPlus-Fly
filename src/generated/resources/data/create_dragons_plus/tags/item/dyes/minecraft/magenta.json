@@ -1,8 +1,5 @@
 {
   "values": [
-    {
-      "id": "minecraft:magenta_dye",
-      "required": false
-    }
+    "minecraft:magenta_dye"
   ]
 }

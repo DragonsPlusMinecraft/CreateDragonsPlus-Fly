@@ -18,90 +18,115 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.coloring;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import com.zurrtum.create.foundation.recipe.CreateRecipe;
+import com.zurrtum.create.foundation.recipe.CreateRollableRecipe;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import plus.dragons.createdragonsplus.common.registry.CDPRecipes;
+import plus.dragons.createdragonsplus.fluid.FluidUnits;
+import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
-public class ColoringRecipe extends ProcessingRecipe<ColoringRecipeInput, ColoringRecipeParams> {
-    public ColoringRecipe(ColoringRecipeParams params) {
-        super(CDPRecipes.COLORING, params);
+public record ColoringRecipe(
+        List<ProcessingOutput> results,
+        List<Ingredient> ingredients,
+        Identifier color,
+        int dyeFluidAmount)
+        implements CreateRollableRecipe<ColoringRecipeInput> {
+
+    public static final int DEFAULT_DYE_FLUID_AMOUNT = (int) FluidUnits.AUTOMATIC_COLORING;
+    public static final int MAX_DYE_FLUID_AMOUNT = (int) FluidUnits.BUCKET;
+    public ColoringRecipe {
+        results = List.copyOf(results);
+        ingredients = List.copyOf(ingredients);
+        if (ingredients.size() != 1) {
+            throw new IllegalArgumentException("Coloring recipes require exactly one ingredient");
+        }
+        if (dyeFluidAmount <= 0 || dyeFluidAmount > MAX_DYE_FLUID_AMOUNT) {
+            throw new IllegalArgumentException("Dye fluid amount must be in [1, " + MAX_DYE_FLUID_AMOUNT + "]");
+        }
     }
 
-    public static Builder builder(ResourceLocation id, ResourceLocation color) {
-        return new Builder(id, color);
-    }
-
-    public ResourceLocation getColor() {
-        return params.color;
-    }
-
-    public int getDyeFluidAmount() {
-        return params.dyeFluidAmount;
+    public Ingredient ingredient() {
+        return ingredients.getFirst();
     }
 
     @Override
     public boolean matches(ColoringRecipeInput input, Level level) {
-        return params.color.equals(input.color()) && this.ingredients.getFirst().test(input.item());
+        return color.equals(input.color()) && ingredient().test(input.item());
     }
 
     @Override
-    protected int getMaxInputCount() {
-        return 1;
+    public List<ItemStack> assemble(ColoringRecipeInput input, RandomSource random) {
+        ItemStack junk = CreateRecipe.getJunk(input.item());
+        if (junk != null) {
+            return List.of(junk);
+        }
+        List<ItemStack> outputs = new ArrayList<>(results.size());
+        ProcessingOutput.rollOutput(random, results, outputs::add);
+        return outputs;
     }
 
     @Override
-    protected int getMaxOutputCount() {
-        return 12;
+    public RecipeSerializer<ColoringRecipe> getSerializer() {
+        return CDPRecipes.COLORING.getSerializer();
     }
 
-    public static class Builder extends ProcessingRecipeBuilder<ColoringRecipeParams, ColoringRecipe, Builder> {
-        protected Builder(ResourceLocation recipeId, ResourceLocation color) {
-            super(ColoringRecipe::new, recipeId);
-            this.params.color = color;
-        }
-
-        @Override
-        protected ColoringRecipeParams createParams() {
-            return new ColoringRecipeParams();
-        }
-
-        public Builder dyeFluidAmount(int amount) {
-            if (amount <= 0 || amount > ColoringRecipeParams.MAX_DYE_FLUID_AMOUNT)
-                throw new IllegalArgumentException("Dye Fluid amount must be between 1 and "
-                        + ColoringRecipeParams.MAX_DYE_FLUID_AMOUNT);
-            this.params.dyeFluidAmount = amount;
-            return this;
-        }
-
-        @Override
-        public Builder self() {
-            return this;
-        }
+    @Override
+    public RecipeType<ColoringRecipe> getType() {
+        return CDPRecipes.COLORING.getType();
     }
 
-    public static class Serializer<R extends ColoringRecipe> implements RecipeSerializer<R> {
-        private final MapCodec<R> codec;
-        private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
+    public static final class Serializer implements RecipeSerializer<ColoringRecipe> {
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<ProcessingOutput>> OUTPUTS_STREAM_CODEC = ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list());
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM_CODEC = Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list());
+        public static final MapCodec<ColoringRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ProcessingOutput.CODEC.listOf(1, 12).fieldOf("results").forGetter(ColoringRecipe::results),
+                Ingredient.CODEC.listOf(1, 1).fieldOf("ingredients").forGetter(ColoringRecipe::ingredients),
+                Identifier.CODEC.fieldOf("color").forGetter(ColoringRecipe::color),
+                Codec.intRange(1, MAX_DYE_FLUID_AMOUNT)
+                        .optionalFieldOf("dye_fluid_amount", DEFAULT_DYE_FLUID_AMOUNT)
+                        .forGetter(ColoringRecipe::dyeFluidAmount))
+                .apply(instance, ColoringRecipe::new));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ColoringRecipe> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public ColoringRecipe decode(RegistryFriendlyByteBuf buffer) {
+                return new ColoringRecipe(
+                        OUTPUTS_STREAM_CODEC.decode(buffer),
+                        INGREDIENTS_STREAM_CODEC.decode(buffer),
+                        Identifier.STREAM_CODEC.decode(buffer),
+                        ByteBufCodecs.VAR_INT.decode(buffer));
+            }
 
-        public Serializer(ProcessingRecipe.Factory<ColoringRecipeParams, R> factory) {
-            this.codec = ProcessingRecipe.codec(factory, ColoringRecipeParams.CODEC);
-            this.streamCodec = ProcessingRecipe.streamCodec(factory, ColoringRecipeParams.STREAM_CODEC);
+            @Override
+            public void encode(RegistryFriendlyByteBuf buffer, ColoringRecipe recipe) {
+                OUTPUTS_STREAM_CODEC.encode(buffer, recipe.results());
+                INGREDIENTS_STREAM_CODEC.encode(buffer, recipe.ingredients());
+                Identifier.STREAM_CODEC.encode(buffer, recipe.color());
+                ByteBufCodecs.VAR_INT.encode(buffer, recipe.dyeFluidAmount());
+            }
+        };
+
+        @Override
+        public MapCodec<ColoringRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public MapCodec<R> codec() {
-            return codec;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
-            return streamCodec;
+        public StreamCodec<RegistryFriendlyByteBuf, ColoringRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

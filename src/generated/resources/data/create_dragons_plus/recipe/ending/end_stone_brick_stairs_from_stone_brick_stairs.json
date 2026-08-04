@@ -1,9 +1,7 @@
 {
   "type": "create_dragons_plus:ending",
   "ingredients": [
-    {
-      "item": "minecraft:stone_brick_stairs"
-    }
+    "minecraft:stone_brick_stairs"
   ],
   "results": [
     {

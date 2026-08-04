@@ -22,5 +22,5 @@ import org.jetbrains.annotations.Nullable;
 
 public interface AirCurrentAccess {
     @Nullable
-    AirCurrentSegmentAccess getSegmentAccessAt(float offset);
+    AirCurrentSegmentAccess createDragonsPlus$getSegmentAt(float offset);
 }

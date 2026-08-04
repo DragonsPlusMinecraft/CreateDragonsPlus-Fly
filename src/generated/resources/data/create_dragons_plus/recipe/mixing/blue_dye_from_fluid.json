@@ -1,19 +1,19 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "create_dragons_plus:config_feature",
+      "condition": "create_dragons_plus:config_feature",
       "feature": "create_dragons_plus:fluid/dye"
     }
   ],
   "type": "create:mixing",
-  "heat_requirement": "heated",
-  "ingredients": [
+  "fluid_ingredients": [
     {
-      "type": "neoforge:single",
-      "amount": 250,
+      "type": "fluid_stack",
+      "amount": 20250,
       "fluid": "create_dragons_plus:blue_dye"
     }
   ],
+  "heat_requirement": "heated",
   "results": [
     {
       "id": "minecraft:blue_dye"

@@ -1,22 +1,16 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "create_dragons_plus:config_feature",
+      "condition": "create_dragons_plus:config_feature",
       "feature": "create_dragons_plus:item/blaze_upgrade_smithing_template"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "b": {
-      "item": "minecraft:blaze_rod"
-    },
-    "n": {
-      "item": "minecraft:netherrack"
-    },
-    "t": {
-      "item": "create_dragons_plus:blaze_upgrade_smithing_template"
-    }
+    "b": "minecraft:blaze_rod",
+    "n": "minecraft:netherrack",
+    "t": "create_dragons_plus:blaze_upgrade_smithing_template"
   },
   "pattern": [
     "btb",

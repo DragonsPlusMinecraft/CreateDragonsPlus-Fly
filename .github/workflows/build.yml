@@ -24,6 +24,18 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Unit tests and generated data
+        run: ./gradlew clean spotlessCheck test runDatagen
+
+      - name: Verify generated data is current
+        run: git diff --exit-code -- src/generated/resources
+
+      - name: Repeat data generation
+        run: ./gradlew runDatagen
+
+      - name: Verify generated data is reproducible
+        run: git diff --exit-code -- src/generated/resources
+
       - name: Build
         run: ./gradlew build
 

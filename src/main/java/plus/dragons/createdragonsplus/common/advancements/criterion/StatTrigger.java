@@ -18,82 +18,74 @@
 
 package plus.dragons.createdragonsplus.common.advancements.criterion;
 
-import com.google.common.collect.Table;
-import com.google.common.collect.Tables;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.critereon.CriterionValidator;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.CriterionValidator;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.StatAwardEvent;
-import plus.dragons.createdragonsplus.common.advancements.criterion.StatTrigger.Instance;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.util.CDPCodecs;
 
-public class StatTrigger implements CriterionTrigger<Instance> {
-    private final Table<PlayerAdvancements, Stat<?>, Set<Listener<Instance>>> listeners = Tables
-            .newCustomTable(new IdentityHashMap<>(), IdentityHashMap::new);
+/** Criterion trigger evaluated after a server player's statistic value changes. */
+public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance> {
+    private final Map<PlayerAdvancements, Map<Stat<?>, Set<Listener<Instance>>>> listeners = new IdentityHashMap<>();
 
-    public StatTrigger() {
-        NeoForge.EVENT_BUS.register(this);
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public final void onStatAwardEvent(final StatAwardEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            Stat<?> stat = event.getStat();
-            PlayerAdvancements advancements = player.getAdvancements();
-            var listeners = this.listeners.get(advancements, stat);
-            if (listeners == null || listeners.isEmpty())
-                return;
-            int value = event.getValue();
-            for (var listener : listeners) {
-                var trigger = listener.trigger();
-                if (trigger.bounds().matches(value)) {
-                    listener.run(advancements);
-                }
+    public void trigger(ServerPlayer player, Stat<?> stat, int value) {
+        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(player.getAdvancements());
+        if (byStat == null) {
+            return;
+        }
+        Set<Listener<Instance>> active = byStat.get(stat);
+        if (active == null) {
+            return;
+        }
+        for (Listener<Instance> listener : Set.copyOf(active)) {
+            if (listener.trigger().bounds().matches(value)) {
+                listener.run(player.getAdvancements());
             }
         }
     }
 
     @Override
-    public final void addPlayerListener(PlayerAdvancements advancements, CriterionTrigger.Listener<Instance> listener) {
-        var stat = listener.trigger().stat;
-        var set = this.listeners.get(advancements, stat);
-        if (set == null) {
-            set = new HashSet<>();
-            this.listeners.put(advancements, stat, set);
-        }
-        set.add(listener);
+    public void addPlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
+        listeners.computeIfAbsent(advancements, ignored -> new HashMap<>())
+                .computeIfAbsent(listener.trigger().stat(), ignored -> new LinkedHashSet<>())
+                .add(listener);
     }
 
     @Override
-    public final void removePlayerListener(PlayerAdvancements advancements, CriterionTrigger.Listener<Instance> listener) {
-        var stat = listener.trigger().stat;
-        var set = this.listeners.get(advancements, stat);
-        if (set != null) {
-            set.remove(listener);
-            if (set.isEmpty())
-                this.listeners.remove(advancements, stat);
+    public void removePlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
+        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(advancements);
+        if (byStat == null) {
+            return;
+        }
+        Set<Listener<Instance>> active = byStat.get(listener.trigger().stat());
+        if (active != null) {
+            active.remove(listener);
+            if (active.isEmpty()) {
+                byStat.remove(listener.trigger().stat());
+            }
+        }
+        if (byStat.isEmpty()) {
+            listeners.remove(advancements);
         }
     }
 
     @Override
-    public final void removePlayerListeners(PlayerAdvancements advancements) {
-        this.listeners.rowMap().remove(advancements);
+    public void removePlayerListeners(PlayerAdvancements advancements) {
+        listeners.remove(advancements);
     }
 
     @Override
@@ -104,14 +96,15 @@ public class StatTrigger implements CriterionTrigger<Instance> {
     public record Instance(Stat<?> stat, MinMaxBounds.Ints bounds) implements CriterionTriggerInstance {
         public static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 CDPCodecs.STAT.forGetter(Instance::stat),
-                MinMaxBounds.Ints.CODEC.fieldOf("bounds").forGetter(Instance::bounds)).apply(instance, Instance::new));
+                MinMaxBounds.Ints.CODEC.fieldOf("bounds").forGetter(Instance::bounds))
+                .apply(instance, Instance::new));
 
         public static Criterion<Instance> of(Stat<?> stat, MinMaxBounds.Ints bounds) {
             return CDPCriterions.STAT.get().createCriterion(new Instance(stat, bounds));
         }
 
-        public static Criterion<Instance> of(ResourceLocation stat, MinMaxBounds.Ints bounds) {
-            return CDPCriterions.STAT.get().createCriterion(new Instance(Stats.CUSTOM.get(stat), bounds));
+        public static Criterion<Instance> of(Identifier stat, MinMaxBounds.Ints bounds) {
+            return of(Stats.CUSTOM.get(stat), bounds);
         }
 
         @Override

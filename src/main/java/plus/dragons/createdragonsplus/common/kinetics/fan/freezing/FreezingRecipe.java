@@ -18,34 +18,43 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.freezing;
 
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.level.Level;
-import plus.dragons.createdragonsplus.common.registry.CDPRecipes;
+import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
+import java.util.List;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import plus.dragons.createdragonsplus.common.kinetics.fan.SimpleFanRecipeSerializer;
+import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
-public class FreezingRecipe extends StandardProcessingRecipe<SingleRecipeInput> {
-    public FreezingRecipe(ProcessingRecipeParams params) {
-        super(CDPRecipes.FREEZING, params);
+public record FreezingRecipe(List<ProcessingOutput> results, List<Ingredient> ingredients)
+        implements CreateSingleStackRollableRecipe {
+    public FreezingRecipe {
+        results = List.copyOf(results);
+        ingredients = List.copyOf(ingredients);
+        if (ingredients.size() != 1) {
+            throw new IllegalArgumentException("Freezing recipes require exactly one ingredient");
+        }
     }
 
     @Override
-    protected int getMaxInputCount() {
-        return 1;
+    public Ingredient ingredient() {
+        return ingredients.getFirst();
     }
 
     @Override
-    protected int getMaxOutputCount() {
-        return 12;
+    public RecipeSerializer<FreezingRecipe> getSerializer() {
+        return CDPRecipes.FREEZING.getSerializer();
     }
 
     @Override
-    public boolean matches(SingleRecipeInput input, Level level) {
-        return getIngredients().getFirst().test(input.item());
+    public RecipeType<FreezingRecipe> getType() {
+        return CDPRecipes.FREEZING.getType();
     }
 
-    public static StandardProcessingRecipe.Builder<FreezingRecipe> builder(ResourceLocation id) {
-        return new StandardProcessingRecipe.Builder<>(FreezingRecipe::new, id);
+    public static final class Serializer extends SimpleFanRecipeSerializer<FreezingRecipe> {
+        public Serializer() {
+            super(FreezingRecipe::new);
+        }
     }
 }

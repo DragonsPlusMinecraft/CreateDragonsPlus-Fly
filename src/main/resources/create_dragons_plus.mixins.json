@@ -1,31 +1,28 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "plus.dragons.createdragonsplus.mixin",
-  "plugin": "plus.dragons.createdragonsplus.mixin.CDPMixinConfigPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "create.AirCurrentMixin",
     "create.AirCurrentMixin$AirCurrentSegmentMixin",
+    "create.BasinOperatingBlockEntityMixin",
     "create.BlockEntityBehaviourMixin",
     "create.ContraptionMixin",
     "create.FluidFillingBehaviourMixin",
-    "create.MechanicalMixerBlockEntityMixin",
     "create.OpenEndedPipeMixin",
-    "create.OpenEndFluidHandlerMixin",
-    "create.PotionMixingRecipesMixin",
+    "create.PotionRecipeMixin",
     "create.VanillaFluidTargetsMixin",
     "minecraft.BottleItemMixin",
     "minecraft.ConcretePowderBlockMixin",
-    "minecraft.IngredientValueMixin",
+    "minecraft.EntityMixin",
+    "minecraft.LiquidBlockMixin",
+    "minecraft.PointedDripstoneBlockMixin",
     "minecraft.RecipeManagerAccessor",
     "minecraft.ReloadableServerResourcesMixin",
-    "neoforge.ExistingFileHelperAccessor"
-  ],
-  "client": [
-    "create.AirFlowParticleMixin"
+    "minecraft.ServerStatsCounterMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "minVersion": "0.8"
+  }
 }

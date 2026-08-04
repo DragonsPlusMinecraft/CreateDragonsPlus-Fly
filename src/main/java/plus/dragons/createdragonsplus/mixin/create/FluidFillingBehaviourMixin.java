@@ -18,34 +18,51 @@
 
 package plus.dragons.createdragonsplus.mixin.create;
 
-import com.simibubi.create.content.fluids.transfer.FluidFillingBehaviour;
-import com.simibubi.create.content.fluids.transfer.FluidManipulationBehaviour;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.fluids.transfer.FluidFillingBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import plus.dragons.createdragonsplus.fluid.CDPFluidReactions;
+import plus.dragons.createdragonsplus.fluid.DragonBreathVaporization;
+import plus.dragons.createdragonsplus.fluid.DyeFluidVaporization;
+import plus.dragons.createdragonsplus.fluid.FluidUnits;
 
+/** Extends hose-pulley placement vaporization to CDP fluids. */
 @Mixin(FluidFillingBehaviour.class)
-public abstract class FluidFillingBehaviourMixin extends FluidManipulationBehaviour {
-    private FluidFillingBehaviourMixin(SmartBlockEntity be) {
-        super(be);
+public abstract class FluidFillingBehaviourMixin {
+    @ModifyVariable(method = "tryDeposit", at = @At(value = "STORE"), name = "evaporate")
+    private boolean createDragonsPlus$detectCustomVaporization(
+            boolean evaporate, Fluid fluid, BlockPos root, boolean simulate) {
+        if (evaporate || !CDPFluidReactions.isCDPFluid(fluid)) {
+            return evaporate;
+        }
+        Level level = ((FluidFillingBehaviour) (Object) this).getLevel();
+        return level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, root);
     }
 
-    @ModifyVariable(method = "tryDeposit", at = @At(value = "STORE", ordinal = 0), name = "evaporate")
-    private boolean tryDeposite$isVaporizedOnPlacement(boolean vaporize, Fluid fluid, BlockPos root, boolean simulate) {
-        var fluidStack = new FluidStack(fluid, 1000);
-        return fluid.getFluidType().isVaporizedOnPlacement(getWorld(), getPos(), fluidStack);
-    }
-
-    @Inject(method = "tryDeposit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"), cancellable = true)
-    private void tryDeposit$onVaporize(Fluid fluid, BlockPos root, boolean simulate, CallbackInfoReturnable<Boolean> cir) {
-        var fluidStack = new FluidStack(fluid, 1000);
-        fluid.getFluidType().onVaporize(null, getWorld(), root, fluidStack);
-        cir.setReturnValue(true);
+    @Inject(method = "tryDeposit", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/fluids/transfer/FluidFillingBehaviour;playEffect(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/Fluid;Z)V"), cancellable = true)
+    private void createDragonsPlus$vaporizeCustomFluid(
+            Fluid fluid, BlockPos root, boolean simulate, CallbackInfoReturnable<Boolean> callback) {
+        if (!CDPFluidReactions.isCDPFluid(fluid)) {
+            return;
+        }
+        Level level = ((FluidFillingBehaviour) (Object) this).getLevel();
+        if (!level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, root)) {
+            return;
+        }
+        if (!simulate) {
+            if (CDPFluidReactions.isDragonBreath(fluid)) {
+                DragonBreathVaporization.vaporize(level, root, null, Math.toIntExact(FluidUnits.BUCKET));
+            } else {
+                DyeFluidVaporization.vaporize(level, root);
+            }
+        }
+        callback.setReturnValue(true);
     }
 }

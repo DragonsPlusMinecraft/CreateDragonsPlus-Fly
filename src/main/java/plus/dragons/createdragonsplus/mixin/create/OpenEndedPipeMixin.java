@@ -18,56 +18,59 @@
 
 package plus.dragons.createdragonsplus.mixin.create;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.fluids.OpenEndedPipe;
+import com.zurrtum.create.content.fluids.OpenEndedPipe;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluid;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import plus.dragons.createdragonsplus.common.registry.CDPFluids;
+import plus.dragons.createdragonsplus.fluid.CDPFluidReactions;
+import plus.dragons.createdragonsplus.fluid.DragonBreathVaporization;
+import plus.dragons.createdragonsplus.fluid.DyeFluidVaporization;
 
 @Mixin(OpenEndedPipe.class)
-public class OpenEndedPipeMixin {
+public abstract class OpenEndedPipeMixin {
     @Shadow
     private Level world;
 
     @Shadow
+    @Final
     private BlockPos outputPos;
 
-    @Inject(method = "provideFluidToSpace", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/dimension/DimensionType;ultraWarm()Z"), cancellable = true)
-    private void provideFluidToSpace$checkVaporize(FluidStack fluid, boolean simulate, CallbackInfoReturnable<Boolean> cir) {
-        var type = fluid.getFluidType();
-        if (world.dimensionType().ultraWarm() && type.isVaporizedOnPlacement(world, outputPos, fluid)) {
-            type.onVaporize(null, world, outputPos, fluid);
-            cir.setReturnValue(true);
-        }
-    }
-
-    @Inject(method = "provideFluidToSpace", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/FluidReactions;handlePipeSpillCollision(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/world/level/material/FluidState;)V"), cancellable = true)
-    private void provideFluidToSpace$handleDyeLavaCollision(FluidStack fluid, boolean simulate, CallbackInfoReturnable<Boolean> cir, @Local FluidState fluidState) {
-        BlockState result = null;
-        var pipeType = fluid.getFluidType();
-        var worldType = fluidState.getFluidType();
-        if (pipeType == NeoForgeMod.LAVA_TYPE.value()) {
-            result = CDPFluids.Reactions.getDyeLavaInteraction(worldType);
-        } else if (worldType == NeoForgeMod.LAVA_TYPE.value()) {
-            result = CDPFluids.Reactions.getDyeLavaInteraction(pipeType);
-        }
-        if (result == null)
+    @Inject(method = "provideFluidToSpace", at = @At("HEAD"), cancellable = true)
+    private void createDragonsPlus$handleCustomFluid(
+            FluidStack stack, boolean simulate, CallbackInfoReturnable<Boolean> callback) {
+        if (world == null || stack.isEmpty()) {
             return;
-        if (!simulate) {
-            var placed = EventHooks.fireFluidPlaceBlockEvent(world, outputPos, outputPos, result);
-            world.setBlockAndUpdate(outputPos, placed);
-            world.levelEvent(1501, outputPos, 0);
         }
-        cir.setReturnValue(true);
+        Fluid fluid = stack.getFluid();
+        if (!CDPFluidReactions.isCDPFluid(fluid)) {
+            return;
+        }
+        if (world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, outputPos)) {
+            if (!simulate) {
+                if (CDPFluidReactions.isDragonBreath(fluid)) {
+                    DragonBreathVaporization.vaporize(world, outputPos, null, stack.getAmount());
+                } else {
+                    DyeFluidVaporization.vaporize(world, outputPos);
+                }
+            }
+            callback.setReturnValue(true);
+            return;
+        }
+        BlockState reaction = CDPFluidReactions.reaction(fluid, world.getFluidState(outputPos).getType());
+        if (reaction != null) {
+            if (!simulate) {
+                CDPFluidReactions.placeResult(world, outputPos, reaction);
+            }
+            callback.setReturnValue(true);
+        }
     }
 }

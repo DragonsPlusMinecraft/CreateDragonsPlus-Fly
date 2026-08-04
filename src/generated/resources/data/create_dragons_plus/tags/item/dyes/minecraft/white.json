@@ -1,8 +1,5 @@
 {
   "values": [
-    {
-      "id": "minecraft:white_dye",
-      "required": false
-    }
+    "minecraft:white_dye"
   ]
 }

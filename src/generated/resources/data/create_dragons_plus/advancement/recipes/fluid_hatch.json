@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "create_dragons_plus:config_feature",
+      "condition": "create_dragons_plus:config_feature",
       "feature": "create_dragons_plus:block/fluid_hatch"
     }
   ],
@@ -18,7 +18,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "create_dragons_plus:fluid_hatch"
+        "recipe": "create_dragons_plus:crafting/fluid_hatch"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -31,7 +31,7 @@
   ],
   "rewards": {
     "recipes": [
-      "create_dragons_plus:fluid_hatch"
+      "create_dragons_plus:crafting/fluid_hatch"
     ]
   },
   "sends_telemetry_event": true

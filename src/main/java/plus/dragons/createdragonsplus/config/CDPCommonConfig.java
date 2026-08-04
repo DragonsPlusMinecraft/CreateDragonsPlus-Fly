@@ -18,23 +18,17 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import net.createmod.catnip.config.ConfigBase;
-import net.createmod.catnip.config.ui.ConfigAnnotations.RequiresRestart;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
-public class CDPCommonConfig extends ConfigBase {
-    public final CDPFeaturesConfig features = nested(1, CDPFeaturesConfig::new,
-            Comments.features,
-            Comments.featuresOverride,
-            RequiresRestart.BOTH.asComment());
+public final class CDPCommonConfig extends ConfigBase {
+    public final CDPFeaturesConfig features = nested(
+            1,
+            CDPFeaturesConfig::new,
+            "Enable or disable Create: Dragons Plus features",
+            "Depending mods may override a feature through fabric.mod.json custom metadata; restart after changes");
 
     @Override
     public String getName() {
         return "common";
-    }
-
-    static class Comments {
-        static final String features = "Enable/Disable features of Create: Dragons Plus";
-        static final String featuresOverride = "Mods depending on certain features may forcibly enable/disable them, " +
-                "in that case, the corresponding config will be ignored";
     }
 }

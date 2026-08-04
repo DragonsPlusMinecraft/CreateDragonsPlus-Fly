@@ -18,26 +18,16 @@
 
 package plus.dragons.createdragonsplus.mixin.minecraft;
 
-import com.google.common.collect.Multimap;
-import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeMap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(RecipeManager.class)
 public interface RecipeManagerAccessor {
-    @Accessor
-    Multimap<RecipeType<?>, RecipeHolder<?>> getByType();
+    @Accessor("recipes")
+    RecipeMap createDragonsPlus$getRecipes();
 
-    @Accessor
-    void setByType(Multimap<RecipeType<?>, RecipeHolder<?>> byType);
-
-    @Accessor
-    Map<ResourceLocation, RecipeHolder<?>> getByName();
-
-    @Accessor
-    void setByName(Map<ResourceLocation, RecipeHolder<?>> byName);
+    @Accessor("recipes")
+    void createDragonsPlus$setRecipes(RecipeMap recipes);
 }

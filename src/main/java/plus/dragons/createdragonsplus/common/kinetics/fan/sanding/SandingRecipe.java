@@ -18,47 +18,43 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.sanding;
 
-import com.simibubi.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.level.Level;
-import plus.dragons.createdragonsplus.common.registry.CDPRecipes;
+import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
+import java.util.List;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import plus.dragons.createdragonsplus.common.kinetics.fan.SimpleFanRecipeSerializer;
+import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
-public class SandingRecipe extends StandardProcessingRecipe<SingleRecipeInput> {
-    public SandingRecipe(ProcessingRecipeParams params) {
-        super(CDPRecipes.SANDING, params);
-    }
-
-    public static RecipeHolder<SandingRecipe> convertSandPaperPolishing(RecipeHolder<SandPaperPolishingRecipe> original) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
-                original.id().getNamespace(),
-                original.id().getPath() + "_as_sanding");
-        SandingRecipe recipe = builder(id)
-                .require(original.value().getIngredients().getFirst())
-                .output(original.value().getRollableResults().getFirst())
-                .build();
-        return new RecipeHolder<>(id, recipe);
+public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ingredients)
+        implements CreateSingleStackRollableRecipe {
+    public SandingRecipe {
+        results = List.copyOf(results);
+        ingredients = List.copyOf(ingredients);
+        if (ingredients.size() != 1) {
+            throw new IllegalArgumentException("Sanding recipes require exactly one ingredient");
+        }
     }
 
     @Override
-    protected int getMaxInputCount() {
-        return 1;
+    public Ingredient ingredient() {
+        return ingredients.getFirst();
     }
 
     @Override
-    protected int getMaxOutputCount() {
-        return 12;
+    public RecipeSerializer<SandingRecipe> getSerializer() {
+        return CDPRecipes.SANDING.getSerializer();
     }
 
     @Override
-    public boolean matches(SingleRecipeInput input, Level level) {
-        return getIngredients().getFirst().test(input.item());
+    public RecipeType<SandingRecipe> getType() {
+        return CDPRecipes.SANDING.getType();
     }
 
-    public static StandardProcessingRecipe.Builder<SandingRecipe> builder(ResourceLocation id) {
-        return new StandardProcessingRecipe.Builder<>(SandingRecipe::new, id);
+    public static final class Serializer extends SimpleFanRecipeSerializer<SandingRecipe> {
+        public Serializer() {
+            super(SandingRecipe::new);
+        }
     }
 }

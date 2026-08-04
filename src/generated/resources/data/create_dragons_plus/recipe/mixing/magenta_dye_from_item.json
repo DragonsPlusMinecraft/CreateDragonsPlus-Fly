@@ -1,25 +1,25 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "create_dragons_plus:config_feature",
+      "condition": "create_dragons_plus:config_feature",
       "feature": "create_dragons_plus:fluid/dye"
     }
   ],
   "type": "create:mixing",
-  "ingredients": [
+  "fluid_ingredients": [
     {
-      "tag": "create_dragons_plus:dyes/minecraft/magenta"
-    },
-    {
-      "type": "neoforge:single",
-      "amount": 250,
+      "type": "fluid_stack",
+      "amount": 20250,
       "fluid": "minecraft:water"
     }
   ],
-  "results": [
+  "fluid_results": [
     {
-      "amount": 250,
+      "amount": 20250,
       "id": "create_dragons_plus:magenta_dye"
     }
+  ],
+  "ingredients": [
+    "#create_dragons_plus:dyes/minecraft/magenta"
   ]
 }

@@ -18,83 +18,40 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import plus.dragons.createdragonsplus.common.CDPCommon;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 
-public class CDPFeaturesConfig extends FeaturesConfig {
-    private final ConfigGroup fluid = group(1, "fluid", Comments.fluid);
-    public final ConfigFeature dyeFluids = feature(
-            true,
-            "fluid/dye",
-            Comments.dyeFluids).addAlias("dye_fluids");
-    public final ConfigFeature dragonBreathFluid = feature(
-            true,
-            "fluid/dragon_breath",
-            Comments.dragonBreathFluid).addAlias("dragons_breath_fluid");
+public final class CDPFeaturesConfig extends FeaturesConfig {
+    private final ConfigGroup fluid = group(1, "fluid", "Fluid feature elements");
+    public final ConfigFeature dyeFluids = feature(true, "fluid/dye", "Enable dye fluids").addAlias("dye_fluids");
+    public final ConfigFeature dragonBreathFluid = feature(true, "fluid/dragon_breath", "Enable Dragon's Breath fluid")
+            .addAlias("dragons_breath_fluid");
     public final ConfigFeature dragonBreathFluidDripstoneDuplication = feature(
             true,
             "fluid/dragon_breath/dripstone_duplication",
-            Comments.dragonBreathFluidDripstoneDuplication);
+            "Allow Dragon's Breath fluid to fill cauldrons through pointed dripstone");
     public final ConfigFeature dyeFluidsLavaInteractionGenerateColoredConcrete = feature(
             true,
             "fluid/dye/lava_interaction_generate_colored_concrete",
-            Comments.dyeFluidsLavaInteractionGenerateColoredConcrete);
-    private final ConfigGroup block = group(1, "block", Comments.block);
-    public final ConfigFeature fluidHatch = feature(
-            true,
-            "block/fluid_hatch",
-            Comments.fluidHatch).addAlias("fluid_hatch");
-    private final ConfigGroup item = group(1, "item", Comments.item);
-    public final ConfigFeature blazeUpgradeSmithingTemplate = feature(
-            false,
-            "item/blaze_upgrade_smithing_template",
-            Comments.blazeUpgradeSmithingTemplate).addAlias("blaze_upgrade_smithing_template");
-    private final ConfigGroup recipe = group(1, "recipe", Comments.recipe);
-    public final ConfigFeature generateAutomaticBrewingRecipeForDragonBreathFluid = feature(
-            true,
-            "recipe/automatic_brewing/dragon_breath",
-            Comments.generateAutomaticBrewingRecipeForDragonBreathFluid);
-    public final ConfigFeature generateSandPaperPolishingRecipeForPolishedBlocks = feature(
-            true,
-            "recipe/sand_paper_polishing/polished_blocks",
-            Comments.generateSandPaperPolishingRecipeForPolishedBlocks);
-    public final ConfigFeature generateSandPaperPolishingRecipeForOxidizedBlocks = feature(
-            true,
-            "recipe/sand_paper_polishing/oxidized_blocks",
-            Comments.generateSandPaperPolishingRecipeForOxidizedBlocks);
-    public final ConfigFeature generateSandPaperPolishingRecipeForWaxedBlocks = feature(
-            true,
-            "recipe/sand_paper_polishing/waxed_blocks",
-            Comments.generateSandPaperPolishingRecipeForWaxedBlocks);
+            "Create colored concrete when dye fluid meets lava");
     public final ConfigFeature airCurrentBlockInteraction = feature(
-            true,
-            "fluid/air_current_block_interaction",
-            Comments.fluidAirCurrentBlockInteraction);
-
-    public final ConfigFeature fragileFluidTank = feature(
-            true,
-            "fluid/fragile_fluid_tank",
-            Comments.fragileFluidTank);
+            true, "fluid/air_current_block_interaction", "Allow air currents to interact through fluids");
+    private final ConfigGroup block = group(1, "block", "Block feature elements");
+    public final ConfigFeature fluidHatch = feature(true, "block/fluid_hatch", "Enable Fluid Hatch").addAlias("fluid_hatch");
+    private final ConfigGroup item = group(1, "item", "Item feature elements");
+    public final ConfigFeature blazeUpgradeSmithingTemplate = feature(
+            false, "item/blaze_upgrade_smithing_template", "Enable Blaze Upgrade Smithing Template")
+                    .addAlias("blaze_upgrade_smithing_template");
+    private final ConfigGroup recipe = group(1, "recipe", "Generated recipe feature elements");
+    public final ConfigFeature generateAutomaticBrewingRecipeForDragonBreathFluid = feature(
+            true, "recipe/automatic_brewing/dragon_breath", "Generate automated Dragon's Breath brewing recipes");
+    public final ConfigFeature generateSandPaperPolishingRecipeForPolishedBlocks = feature(
+            true, "recipe/sand_paper_polishing/polished_blocks", "Generate polishing recipes for polished blocks");
+    public final ConfigFeature generateSandPaperPolishingRecipeForOxidizedBlocks = feature(
+            true, "recipe/sand_paper_polishing/oxidized_blocks", "Generate polishing recipes for oxidized blocks");
+    public final ConfigFeature generateSandPaperPolishingRecipeForWaxedBlocks = feature(
+            true, "recipe/sand_paper_polishing/waxed_blocks", "Generate polishing recipes for waxed blocks");
 
     public CDPFeaturesConfig() {
-        super(CDPCommon.ID);
-    }
-
-    static class Comments {
-        static final String fluid = "Fluid Feature Elements";
-        static final String dyeFluids = "If Dye Fluids should be enabled";
-        static final String dyeFluidsLavaInteractionGenerateColoredConcrete = "If colored concrete should be generated when Dye Fluid meets Lava";
-        static final String dragonBreathFluid = "If Dragon's Breath Fluid should be enabled";
-        static final String dragonBreathFluidDripstoneDuplication = "If Dragon's Breath Fluid should slowly fill cauldrons through Pointed Dripstone";
-        static final String block = "Block Feature Elements";
-        static final String fluidHatch = "If Fluid Hatch should be enabled";
-        static final String item = "Item Feature Elements";
-        static final String blazeUpgradeSmithingTemplate = "If Blaze Upgrade Smithing Template should be enabled";
-        static final String recipe = "Recipe Feature Elements";
-        static final String generateAutomaticBrewingRecipeForDragonBreathFluid = "If Automated Brewing Recipes for Dragon's Breath Fluid should be generated";
-        static final String generateSandPaperPolishingRecipeForPolishedBlocks = "If Sand Paper Polishing Recipes for Polished Blocks should be generated";
-        static final String generateSandPaperPolishingRecipeForOxidizedBlocks = "If Sand Paper Polishing Recipes for Oxidized Blocks should be generated";
-        static final String generateSandPaperPolishingRecipeForWaxedBlocks = "If Sand Paper Polishing Recipes for Waxed Blocks should be generated";
-        static final String fluidAirCurrentBlockInteraction = "If block interaction of air current through fluid should be enabled (sable integration)";
-        static final String fragileFluidTank = "If Fragile Fluid Tank should be enabled (sable integration)";
+        super(CreateDragonsPlus.ID);
     }
 }

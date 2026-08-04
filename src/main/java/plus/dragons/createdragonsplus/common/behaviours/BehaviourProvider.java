@@ -18,20 +18,18 @@
 
 package plus.dragons.createdragonsplus.common.behaviours;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import java.util.Collection;
-import plus.dragons.createdragonsplus.util.MethodsReturnNullabilityUnknownByDefault;
-import plus.dragons.createdragonsplus.util.ParametersNullabilityUnknownByDefault;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Capability interface for providing {@link BlockEntityBehaviour} without {@link SmartBlockEntity}.
+ * Fabric lookup API for exposing Create behaviours from block entities that do not extend {@link
+ * SmartBlockEntity}.
  */
-@MethodsReturnNullabilityUnknownByDefault
-@ParametersNullabilityUnknownByDefault
 public interface BehaviourProvider {
-    <T extends BlockEntityBehaviour> T getBehaviour(BehaviourType<T> type);
+    <T extends BlockEntityBehaviour<?>> @Nullable T getBehaviour(BehaviourType<T> type);
 
-    Collection<BlockEntityBehaviour> getAllBehaviours();
+    Collection<BlockEntityBehaviour<?>> getAllBehaviours();
 }

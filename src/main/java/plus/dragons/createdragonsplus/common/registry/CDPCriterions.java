@@ -18,20 +18,32 @@
 
 package plus.dragons.createdragonsplus.common.registry;
 
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import plus.dragons.createdragonsplus.common.CDPCommon;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stat;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
+import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
 import plus.dragons.createdragonsplus.common.advancements.criterion.StatTrigger;
 
-public class CDPCriterions {
-    private static final DeferredRegister<CriterionTrigger<?>> TRIGGER_TYPES = DeferredRegister.create(BuiltInRegistries.TRIGGER_TYPES, CDPCommon.ID);
-    public static final DeferredHolder<CriterionTrigger<?>, StatTrigger> STAT = TRIGGER_TYPES
-            .register("stat", StatTrigger::new);
+public final class CDPCriterions {
+    private static StatTrigger stat;
+    private static boolean registered;
+    public static final CDPRegistryEntry<StatTrigger> STAT = new CDPRegistryEntry<>(CreateDragonsPlus.id("stat"), () -> stat);
 
-    public static void register(IEventBus modBus) {
-        TRIGGER_TYPES.register(modBus);
+    private CDPCriterions() {}
+
+    public static void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        stat = Registry.register(BuiltInRegistries.TRIGGER_TYPES, STAT.getId(), new StatTrigger());
+    }
+
+    public static void onStatChanged(ServerPlayer player, Stat<?> value, int amount) {
+        if (stat != null) {
+            stat.trigger(player, value, amount);
+        }
     }
 }

@@ -18,19 +18,14 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
-public class CDPServerConfig extends ConfigBase {
-    public final CDPRecipesConfig recipes = nested(1, CDPRecipesConfig::new, Comments.recipes);
-    public final CDPDyeFluidConfig dyeFluid = nested(1, CDPDyeFluidConfig::new, Comments.dyeFluid);
+public final class CDPServerConfig extends ConfigBase {
+    public final CDPRecipesConfig recipes = nested(1, CDPRecipesConfig::new, "Packmakers' recipe controls");
+    public final CDPDyeFluidConfig dyeFluid = nested(1, CDPDyeFluidConfig::new, "Dye-fluid contact coloring");
 
     @Override
     public String getName() {
         return "server";
-    }
-
-    static class Comments {
-        static final String recipes = "Packmakers' control panel for internal recipe compat";
-        static final String dyeFluid = "Dye Fluid contact coloring";
     }
 }

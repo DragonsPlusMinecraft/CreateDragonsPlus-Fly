@@ -18,50 +18,54 @@
 
 package plus.dragons.createdragonsplus.common.advancements.criterion;
 
-import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
-import java.util.*;
+import com.mojang.serialization.MapCodec;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.criterion.CriterionValidator;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 
+/** A small trigger that can be awarded directly by library consumers. */
 public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, CriterionTriggerInstance {
     private final Map<PlayerAdvancements, Set<Listener<BuiltinTrigger>>> listeners = new IdentityHashMap<>();
-    private final Codec<BuiltinTrigger> codec = Codec.unit(this);
+    private final Codec<BuiltinTrigger> codec = MapCodec.unitCodec(this);
 
     public void trigger(ServerPlayer player) {
-        var advancements = player.getAdvancements();
-        if (this.listeners.containsKey(advancements)) {
-            this.listeners.get(advancements).forEach(listener -> listener.run(advancements));
+        Set<Listener<BuiltinTrigger>> active = listeners.get(player.getAdvancements());
+        if (active != null) {
+            Set.copyOf(active).forEach(listener -> listener.run(player.getAdvancements()));
         }
     }
 
     @Override
-    public final void addPlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<BuiltinTrigger> listener) {
-        this.listeners.computeIfAbsent(playerAdvancements, it -> Sets.newHashSet()).add(listener);
+    public final void addPlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
+        listeners.computeIfAbsent(advancements, ignored -> new LinkedHashSet<>()).add(listener);
     }
 
     @Override
-    public final void removePlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<BuiltinTrigger> listener) {
-        Set<CriterionTrigger.Listener<BuiltinTrigger>> set = this.listeners.get(playerAdvancements);
-        if (set != null) {
-            set.remove(listener);
-            if (set.isEmpty()) {
-                this.listeners.remove(playerAdvancements);
+    public final void removePlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
+        Set<Listener<BuiltinTrigger>> active = listeners.get(advancements);
+        if (active != null) {
+            active.remove(listener);
+            if (active.isEmpty()) {
+                listeners.remove(advancements);
             }
         }
     }
 
     @Override
-    public final void removePlayerListeners(PlayerAdvancements playerAdvancements) {
-        this.listeners.remove(playerAdvancements);
+    public final void removePlayerListeners(PlayerAdvancements advancements) {
+        listeners.remove(advancements);
     }
 
     @Override
     public Codec<BuiltinTrigger> codec() {
-        return this.codec;
+        return codec;
     }
 
     @Override

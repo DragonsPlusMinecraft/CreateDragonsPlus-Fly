@@ -18,19 +18,21 @@
 
 package plus.dragons.createdragonsplus.mixin.minecraft;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.item.BottleItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import plus.dragons.createdragonsplus.registry.CDPAttachments;
 
 @Mixin(BottleItem.class)
-public class BottleItemMixin {
-    @WrapOperation(method = "lambda$use$0", at = @At(value = "CONSTANT", args = "classValue=net/minecraft/world/entity/boss/enderdragon/EnderDragon"))
-    private static boolean use$checkDragonBreathFluid(Object object, Operation<Boolean> original, AreaEffectCloud aoe) {
-        if (aoe.getPersistentData().getBoolean("DragonBreath"))
-            return true;
-        return original.call(object);
+public abstract class BottleItemMixin {
+    @Inject(method = "method_7726", at = @At("HEAD"), cancellable = true)
+    private static void createDragonsPlus$acceptVaporizedDragonBreath(
+            AreaEffectCloud cloud, CallbackInfoReturnable<Boolean> callback) {
+        if (Boolean.TRUE.equals(cloud.getAttached(CDPAttachments.DRAGON_BREATH_CLOUD))) {
+            callback.setReturnValue(cloud.isAlive());
+        }
     }
 }

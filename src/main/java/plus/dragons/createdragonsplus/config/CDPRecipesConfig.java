@@ -18,31 +18,16 @@
 
 package plus.dragons.createdragonsplus.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
-public class CDPRecipesConfig extends ConfigBase {
-    public final ConfigBool enableBulkColoring = b(true,
-            "enableBulkColoring",
-            Comments.enableBulkColoring);
-    public final ConfigBool enableBulkFreezing = b(true,
-            "enableBulkFreezing",
-            Comments.enableBulkFreezing);
-    public final ConfigBool enableBulkSanding = b(true,
-            "enableBulkSanding",
-            Comments.enableBulkSanding);
-    public final ConfigBool enableBulkEnding = b(true,
-            "enableBulkEnding",
-            Comments.enableBulkEnding);
+public final class CDPRecipesConfig extends ConfigBase {
+    public final ConfigBool enableBulkColoring = b(true, "enableBulkColoring", "Enable Bulk Coloring");
+    public final ConfigBool enableBulkFreezing = b(true, "enableBulkFreezing", "Enable Bulk Freezing");
+    public final ConfigBool enableBulkSanding = b(true, "enableBulkSanding", "Enable Bulk Sanding");
+    public final ConfigBool enableBulkEnding = b(true, "enableBulkEnding", "Enable Bulk Ending");
 
     @Override
     public String getName() {
         return "recipes";
-    }
-
-    static class Comments {
-        static final String enableBulkColoring = "If Bulk Coloring should be enabled";
-        static final String enableBulkFreezing = "If Bulk Freezing should be enabled";
-        static final String enableBulkSanding = "If Bulk Sanding should be enabled";
-        static final String enableBulkEnding = "If Bulk Ending should be enabled";
     }
 }

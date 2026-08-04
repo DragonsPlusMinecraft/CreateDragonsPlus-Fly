@@ -18,12 +18,12 @@
 
 package plus.dragons.createdragonsplus.common.fluids;
 
+import java.util.Locale;
 import java.util.Optional;
-import net.createmod.catnip.lang.Lang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -38,81 +38,69 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
+/** Block contract for retaining either water or lava in one enum property. */
 public interface WaterAndLavaLoggedBlock extends BucketPickup, LiquidBlockContainer {
     EnumProperty<ContainedFluid> FLUID = EnumProperty.create("fluid", ContainedFluid.class);
 
     @Override
-    default boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == Fluids.LAVA;
+    default boolean canPlaceLiquid(
+            @Nullable LivingEntity entity,
+            BlockGetter level,
+            BlockPos pos,
+            BlockState state,
+            Fluid fluid) {
+        return state.getValue(FLUID) == ContainedFluid.EMPTY
+                && (fluid == Fluids.WATER || fluid == Fluids.LAVA);
     }
 
     @Override
     default boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
-        var containedFluid = state.getValue(FLUID);
-        if (containedFluid != ContainedFluid.EMPTY)
+        if (state.getValue(FLUID) != ContainedFluid.EMPTY) {
             return false;
-        var placedFluid = fluidState.getType();
-        if (placedFluid == Fluids.WATER) {
-            if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(FLUID, ContainedFluid.WATER), 3);
-                level.scheduleTick(pos, placedFluid, placedFluid.getTickDelay(level));
-            }
-            return true;
         }
-        if (placedFluid == Fluids.LAVA) {
-            if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(FLUID, ContainedFluid.LAVA), 3);
-                level.scheduleTick(pos, placedFluid, placedFluid.getTickDelay(level));
-            }
-            return true;
+        ContainedFluid contained = ContainedFluid.from(fluidState.getType());
+        if (contained == ContainedFluid.EMPTY) {
+            return false;
         }
-        return false;
+        if (!level.isClientSide()) {
+            level.setBlock(pos, state.setValue(FLUID, contained), 3);
+            level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
+        }
+        return true;
     }
 
     @Override
-    default ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
-        var containedFluid = state.getValue(FLUID);
-        if (containedFluid == ContainedFluid.EMPTY)
+    default ItemStack pickupBlock(
+            @Nullable LivingEntity entity, LevelAccessor level, BlockPos pos, BlockState state) {
+        ContainedFluid contained = state.getValue(FLUID);
+        if (contained == ContainedFluid.EMPTY) {
             return ItemStack.EMPTY;
+        }
         level.setBlock(pos, state.setValue(FLUID, ContainedFluid.EMPTY), 3);
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
-        return containedFluid == ContainedFluid.WATER ? new ItemStack(Items.WATER_BUCKET) : new ItemStack(Items.LAVA_BUCKET);
+        return new ItemStack(contained == ContainedFluid.WATER ? Items.WATER_BUCKET : Items.LAVA_BUCKET);
     }
 
-    @SuppressWarnings({ "deprecation", "RedundantSuppression" })
     @Override
     default Optional<SoundEvent> getPickupSound() {
         return Optional.empty();
     }
 
-    @Override
-    default Optional<SoundEvent> getPickupSound(BlockState state) {
-        return switch (state.getValue(FLUID)) {
-            case EMPTY -> Optional.empty();
-            case WATER -> Fluids.WATER.getPickupSound();
-            case LAVA -> Fluids.LAVA.getPickupSound();
-        };
-    }
-
     default FluidState fluidState(BlockState state) {
-        return switch (state.getValue(FLUID)) {
-            case EMPTY -> Fluids.EMPTY.defaultFluidState();
-            case WATER -> Fluids.WATER.getSource(false);
-            case LAVA -> Fluids.LAVA.getSource(false);
-        };
+        return state.getValue(FLUID).fluidState();
     }
 
     default void updateFluid(LevelAccessor level, BlockState state, BlockPos pos) {
-        switch (state.getValue(FLUID)) {
-            case WATER -> level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-            case LAVA -> level.scheduleTick(pos, Fluids.LAVA, Fluids.LAVA.getTickDelay(level));
+        Fluid fluid = state.getValue(FLUID).fluid();
+        if (fluid != Fluids.EMPTY) {
+            level.scheduleTick(pos, fluid, fluid.getTickDelay(level));
         }
     }
 
-    default BlockState withFluid(BlockState placementState, BlockPlaceContext ctx) {
-        return withFluid(ctx.getLevel(), placementState, ctx.getClickedPos());
+    default BlockState withFluid(BlockState placementState, BlockPlaceContext context) {
+        return withFluid(context.getLevel(), placementState, context.getClickedPos());
     }
 
     static BlockState withFluid(LevelAccessor level, BlockState placementState, BlockPos pos) {
@@ -120,15 +108,11 @@ public interface WaterAndLavaLoggedBlock extends BucketPickup, LiquidBlockContai
         if (placementState.isAir()) {
             return fluidState.isEmpty() ? placementState : fluidState.createLegacyBlock();
         }
-        if (!(placementState.getBlock() instanceof WaterAndLavaLoggedBlock))
+        if (!(placementState.getBlock() instanceof WaterAndLavaLoggedBlock)
+                || !placementState.hasProperty(FLUID)) {
             return placementState;
-        ContainedFluid containedFluid;
-        if (fluidState.getType() == Fluids.WATER)
-            containedFluid = ContainedFluid.WATER;
-        else if (fluidState.getType() == Fluids.LAVA)
-            containedFluid = ContainedFluid.LAVA;
-        else containedFluid = ContainedFluid.EMPTY;
-        return placementState.setValue(FLUID, containedFluid);
+        }
+        return placementState.setValue(FLUID, ContainedFluid.from(fluidState.getType()));
     }
 
     enum ContainedFluid implements StringRepresentable {
@@ -136,9 +120,39 @@ public interface WaterAndLavaLoggedBlock extends BucketPickup, LiquidBlockContai
         WATER,
         LAVA;
 
+        static ContainedFluid from(Fluid fluid) {
+            if (fluid == Fluids.WATER) {
+                return WATER;
+            }
+            if (fluid == Fluids.LAVA) {
+                return LAVA;
+            }
+            return EMPTY;
+        }
+
+        Fluid fluid() {
+            return switch (this) {
+                case EMPTY -> Fluids.EMPTY;
+                case WATER -> Fluids.WATER;
+                case LAVA -> Fluids.LAVA;
+            };
+        }
+
+        public FluidState fluidState() {
+            return switch (this) {
+                case EMPTY -> Fluids.EMPTY.defaultFluidState();
+                case WATER -> Fluids.WATER.getSource(false);
+                case LAVA -> Fluids.LAVA.getSource(false);
+            };
+        }
+
+        public BlockState legacyBlock() {
+            return fluidState().createLegacyBlock();
+        }
+
         @Override
         public String getSerializedName() {
-            return Lang.asId(name());
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }

@@ -18,93 +18,82 @@
 
 package plus.dragons.createdragonsplus.common.recipe;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import com.mojang.logging.LogUtils;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
-import net.neoforged.fml.LogicalSide;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import org.jetbrains.annotations.ApiStatus.Internal;
-import org.slf4j.Logger;
+import net.minecraft.world.item.crafting.RecipeMap;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.mixin.minecraft.RecipeManagerAccessor;
 
-/**
- * Fired when the {@link RecipeManager} has reloaded and is about sync the recipes from the server to the client.
- *
- * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not have a result.</p>
- *
- * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS game event bus},
- * only on the {@linkplain LogicalSide#SERVER logical server}, right after the
- * {@link TagsUpdatedEvent}. Therefore, updated tags and data maps can be retrieved in this event.</p>
- */
-public class UpdateRecipesEvent extends Event {
-    private static final Logger LOGGER = LogUtils.getLogger();
+/** Fired on the logical server after static registry tags have been rebound for a data-pack reload. */
+public final class UpdateRecipesEvent {
+    public static final Event<Listener> EVENT = EventFactory.createArrayBacked(Listener.class, listeners -> event -> {
+        for (Listener listener : listeners) {
+            listener.updateRecipes(event);
+        }
+    });
+
     private final RecipeManager recipeManager;
-    private final Multimap<RecipeType<?>, RecipeHolder<?>> byType;
-    private final Map<ResourceLocation, RecipeHolder<?>> byName;
+    private final LinkedHashMap<ResourceKey<Recipe<?>>, RecipeHolder<?>> recipes;
     private int added;
     private int removed;
 
-    @Internal
-    public UpdateRecipesEvent(RecipeManager recipeManager, Multimap<RecipeType<?>, RecipeHolder<?>> byType, Map<ResourceLocation, RecipeHolder<?>> byName) {
+    private UpdateRecipesEvent(RecipeManager recipeManager) {
         this.recipeManager = recipeManager;
-        this.byType = byType;
-        this.byName = byName;
+        this.recipes = new LinkedHashMap<>();
+        recipeManager.getRecipes().forEach(recipe -> recipes.put(recipe.id(), recipe));
     }
 
-    /**
-     * @return the {@link RecipeManager recipe manager}.
-     */
     public RecipeManager getRecipeManager() {
         return recipeManager;
     }
 
-    /**
-     * Gets a recipe from the current mutable recipe collection.
-     *
-     * @param id the recipe id
-     * @return the recipe, if present
-     */
-    public Optional<RecipeHolder<?>> getRecipe(ResourceLocation id) {
-        return Optional.ofNullable(byName.get(id));
+    public Optional<RecipeHolder<?>> getRecipe(ResourceKey<Recipe<?>> id) {
+        return Optional.ofNullable(recipes.get(id));
     }
 
-    /**
-     * Adds a {@link RecipeHolder recipe} to the the {@link RecipeManager recipe manager}.
-     * 
-     * @param recipe the recipe to add
-     */
+    public Optional<RecipeHolder<?>> getRecipe(Identifier id) {
+        return getRecipe(ResourceKey.create(Registries.RECIPE, id));
+    }
+
     public void addRecipe(RecipeHolder<?> recipe) {
-        byType.put(recipe.value().getType(), recipe);
-        byName.put(recipe.id(), recipe);
-        added++;
+        if (recipes.put(recipe.id(), recipe) == null) {
+            added++;
+        }
     }
 
-    /**
-     * Removes a {@link RecipeHolder recipe} from the the {@link RecipeManager recipe manager}.
-     * 
-     * @param recipe the recipe to remove
-     */
+    public void removeRecipe(ResourceKey<Recipe<?>> id) {
+        if (recipes.remove(id) != null) {
+            removed++;
+        }
+    }
+
     public void removeRecipe(RecipeHolder<?> recipe) {
-        byType.remove(recipe.value().getType(), recipe);
-        byName.remove(recipe.id());
-        removed++;
+        removeRecipe(recipe.id());
     }
 
-    @Internal
-    public void apply() {
-        ((RecipeManagerAccessor) recipeManager).setByType(ImmutableMultimap.copyOf(byType));
-        ((RecipeManagerAccessor) recipeManager).setByName(ImmutableMap.copyOf(byName));
-        LOGGER.debug("Added {} recipes to RecipeManager", added);
-        LOGGER.debug("Removed {} recipes from RecipeManager", removed);
+    public Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> recipes() {
+        return Map.copyOf(recipes);
+    }
+
+    public static void fire(RecipeManager recipeManager) {
+        UpdateRecipesEvent event = new UpdateRecipesEvent(recipeManager);
+        EVENT.invoker().updateRecipes(event);
+        ((RecipeManagerAccessor) recipeManager).createDragonsPlus$setRecipes(RecipeMap.create(event.recipes.values()));
+        CreateDragonsPlus.LOGGER.debug(
+                "Updated RecipeMap with {} additions and {} removals", event.added, event.removed);
+    }
+
+    @FunctionalInterface
+    public interface Listener {
+        void updateRecipes(UpdateRecipesEvent event);
     }
 }
