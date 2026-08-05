@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import plus.dragons.createdragonsplus.client.fluid.CDPFluidRenderers;
 import plus.dragons.createdragonsplus.client.model.CDPPartialModels;
 import plus.dragons.createdragonsplus.client.ponder.CDPPonderPlugin;
+import plus.dragons.createdragonsplus.client.processing.blaze.BlazeClientHandler;
 import plus.dragons.createdragonsplus.config.CDPClientConfig;
 import plus.dragons.createdragonsplus.data.map.CDPColoringCatalysts;
 import plus.dragons.createdragonsplus.network.ColoringCatalystSyncPayload;
@@ -40,6 +41,7 @@ import plus.dragons.createdragonsplus.registry.CDPItems;
 public final class CreateDragonsPlusClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BlazeClientHandler.register();
         CDPClientConfig.register();
         AllItemTooltips.register(CDPItems.FLUID_HATCH.get());
         CDPFluidRenderers.register();

@@ -53,6 +53,81 @@ A quarter bucket is `20,250` units. Automatic bulk coloring consumes `ceil(bucke
 - `BaseRecipeBuilder.withCondition(...)` accepts a Fabric `ResourceCondition`.
 - Fluid inventories use `FluidStorage.ITEM`, `FluidStorage.SIDED`, and Fabric Transfer transactions.
 
+## Blaze machine foundations
+
+The following source-level extension points are available again under their original package names:
+
+- `BlazeBlock<T extends BlazeBlockEntity>`
+- `BlazeBlockEntity`
+- `BlazeMovementBehaviour`
+- client-only `BlazeBlockRenderer<T>` and `BlazeBlockVisual<T>`
+
+`BlazeBlock` and `BlazeBlockEntity` remain in the common source set. The renderer and Visual keep their historical Java package for easier source migration, but are published from the Fabric client source set and must only be imported by downstream client code.
+
+### Hat and goggles models
+
+Common block entities can no longer return a Flywheel `PartialModel`. Register models during downstream client initialization instead:
+
+```java
+BlazeRenderModels.register(
+        MY_BLAZE_BLOCK.get(),
+        BlazeRenderModelProvider.hat(context ->
+                context.heatLevel().isAtLeast(HeatLevel.FADING)
+                        ? MyPartialModels.HAT
+                        : MyPartialModels.SMALL_HAT));
+```
+
+Create every referenced `PartialModel` before Minecraft resolves models. The same provider is queried by the normal renderer, Flywheel Visual, and contraption renderer.
+
+### Render-state subclasses
+
+Minecraft 1.21.11 no longer calls `renderSafe(...)`. Extend `BlazeBlockRenderer<T>`, capture immutable client state from `extractAdditionalRenderState(...)`, and submit it from `submitBeforeBlaze(...)` or `submitAfterBlaze(...)`.
+
+When a downstream Visual renders the Blaze geometry but a vanilla renderer still submits books or held items, call the protected constructor with `true`:
+
+```java
+public MyBlazeRenderer(BlockEntityRendererProvider.Context context) {
+    super(context, true);
+}
+```
+
+This suppresses only the base Blaze geometry while Create-Fly visualization is active; additional render-state hooks still run.
+
+`PartialModelBlockEntityRenderer` is not restored. Its old method signature depended on NeoForge `ChunkRenderTypeSet` and `ModelData`; the new renderer uses Create-Fly's explicit moving-block render types.
+
+### Contraption rendering
+
+Keep one `BlazeMovementBehaviour` instance in common registration, then attach its renderer from the downstream client initializer:
+
+```java
+BlazeMovementRenderBehaviour.attachTo(MY_BLAZE_MOVEMENT);
+```
+
+Until the client attachment is installed, block-entity rendering remains enabled as a fallback.
+
+## Stress configuration
+
+`StressConfig` continues to be a nestable Create-Fly `ConfigBase`, but it no longer returns Registrate transforms. Create one long-lived instance, assign defaults after blocks are registered and before the config tree is built, then reuse that instance whenever the server config reloads:
+
+```java
+public static final MyStressConfig STRESS = new MyStressConfig();
+
+// CreateRegisterPlugin block bootstrap
+Block machine = Registry.register(BuiltInRegistries.BLOCK, id("machine"), new MachineBlock(properties));
+STRESS.setImpact(machine, 4.0);
+
+// Server config tree
+public final MyStressConfig stressValues = nested(0, () -> MyConfigs.STRESS, "Stress values");
+```
+
+Defaults can also be registered before the block exists with `setImpact(Identifier, double)` and `setCapacity(Identifier, double)`. IDs must use the config owner's namespace. Duplicate entries, negative or non-finite values, and registrations after the first config build fail immediately.
+
+The old call below has no Fabric replacement and must be removed:
+
+```java
+.transform(stress.setImpact(4.0))
+```
+
 ## Configuration and data packs
 
 Configuration is JSON under `config/create_dragons_plus/{common,server,client}.json`. NeoForge TOML is intentionally ignored.
@@ -63,7 +138,7 @@ Generated conditional resources use `fabric:load_conditions`. A shipped data pac
 
 ## Client-only APIs
 
-JEI, Ponder scenes, partial models, fluid render handlers, fog handling, and client configuration are in the Fabric client source set. Do not reference those packages from common/server initialization code.
+JEI, Ponder scenes, Blaze renderers and Visuals, partial models, fluid render handlers, fog handling, and client configuration are in the Fabric client source set. Do not reference those packages from common/server initialization code.
 
 ## Disabled integrations
 

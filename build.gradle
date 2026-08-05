@@ -58,6 +58,16 @@ loom {
     }
 }
 
+sourceSets {
+    apiTest {
+        java.srcDir 'src/apiTest/java'
+        compileClasspath += sourceSets.main.output
+        compileClasspath += sourceSets.client.output
+        compileClasspath += sourceSets.client.compileClasspath
+        compileClasspath += sourceSets.test.compileClasspath
+    }
+}
+
 repositories {
     mavenCentral()
     maven {
@@ -132,7 +142,7 @@ tasks.named('jar', Jar).configure {
 
 spotless {
     java {
-        target 'src/main/java/**/*.java', 'src/client/java/**/*.java', 'src/test/java/**/*.java'
+        target 'src/main/java/**/*.java', 'src/client/java/**/*.java', 'src/test/java/**/*.java', 'src/apiTest/java/**/*.java'
         endWithNewline()
         leadingTabsToSpaces()
         removeUnusedImports()
@@ -145,6 +155,11 @@ spotless {
 
 tasks.named('build').configure {
     dependsOn tasks.named('spotlessCheck')
+    dependsOn tasks.named('compileApiTestJava')
+}
+
+tasks.named('compileApiTestJava').configure {
+    dependsOn tasks.named('compileClientJava')
 }
 
 publishing {
