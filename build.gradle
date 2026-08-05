@@ -172,7 +172,7 @@ publishMods {
     changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText
     version = mod_version
     type = STABLE
-    displayName = "Create: Dragons Plus ${mod_version} for Create-Fly ${minecraft_version}-${create_fly_version}"
+    displayName = "Create: Dragons Plus ${mod_version} for Create-Fly ${create_fly_version}"
     modLoaders.add('fabric')
 
     curseforge {
