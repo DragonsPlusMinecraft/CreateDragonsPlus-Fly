@@ -20,7 +20,6 @@ package plus.dragons.createdragonsplus.common.recipe;
 
 import java.util.Collection;
 import java.util.Optional;
-import net.fabricmc.fabric.api.recipe.v1.FabricServerRecipeManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -43,8 +42,16 @@ public final class CDPRecipeAccess {
     public static <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> getAll(
             Level level, RecipeType<T> type) {
         if (level instanceof ServerLevel serverLevel) {
-            return ((FabricServerRecipeManager) serverLevel.recipeAccess()).getAllOfType(type);
+            return serverLevel.recipeAccess().getRecipes().stream()
+                    .filter(holder -> holder.value().getType() == type)
+                    .map(CDPRecipeAccess::<T>cast)
+                    .toList();
         }
         return level.recipeAccess().getSynchronizedRecipes().getAllOfType(type);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Recipe<?>> RecipeHolder<T> cast(RecipeHolder<?> holder) {
+        return (RecipeHolder<T>) holder;
     }
 }

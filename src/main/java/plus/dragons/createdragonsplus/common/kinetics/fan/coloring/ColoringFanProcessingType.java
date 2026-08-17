@@ -184,12 +184,12 @@ public final class ColoringFanProcessingType implements FanProcessingType {
 
     @Override
     public void spawnProcessingParticles(Level level, Vec3 pos) {
-        if (level.random.nextInt(8) == 0) {
+        if (level.getRandom().nextInt(8) == 0) {
             level.addParticle(
                     new DustParticleOptions(variant.color(), 2),
-                    pos.x + (level.random.nextFloat() - .5f) * .5f,
+                    pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
                     pos.y + .5f,
-                    pos.z + (level.random.nextFloat() - .5f) * .5f,
+                    pos.z + (level.getRandom().nextFloat() - .5f) * .5f,
                     0,
                     1 / 8f,
                     0);
@@ -221,7 +221,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
                     SoundEvents.GENERIC_EXTINGUISH_FIRE,
                     SoundSource.NEUTRAL,
                     0.7f,
-                    1.6f + (level.random.nextFloat() - level.random.nextFloat()) * 0.4f);
+                    1.6f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4f);
         }
     }
 
@@ -353,7 +353,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
                 if (!recipe.matches(input, level)) {
                     continue;
                 }
-                ItemStack result = recipe.assemble(input, level.registryAccess());
+                ItemStack result = recipe.assemble(input);
                 if (!result.isEmpty() && result.getCount() == expectedCount && !result.is(dye.getItem())) {
                     return Optional.of(result);
                 }

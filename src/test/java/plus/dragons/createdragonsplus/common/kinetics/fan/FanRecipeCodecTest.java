@@ -25,6 +25,7 @@ import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
@@ -43,8 +44,13 @@ class FanRecipeCodecTest {
     static void bootstrapRegistries() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        registryOps = RegistryOps.create(
-                JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        for (var item : List.of(Items.PACKED_ICE, Items.ICE, Items.LIME_WOOL, Items.WHITE_WOOL)) {
+            if (!item.builtInRegistryHolder().areComponentsBound()) {
+                item.builtInRegistryHolder().bindComponents(DataComponentMap.EMPTY);
+            }
+        }
+        RegistryAccess.Frozen registryAccess = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        registryOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
     }
 
     @Test
@@ -52,7 +58,7 @@ class FanRecipeCodecTest {
         var expected = new FreezingRecipe(
                 List.of(new ProcessingOutput(Items.PACKED_ICE.getDefaultInstance())),
                 List.of(Ingredient.of(Items.ICE)));
-        var codec = new FreezingRecipe.Serializer().codec().codec();
+        var codec = FreezingRecipe.Serializer.INSTANCE.codec().codec();
         var json = codec
                 .encodeStart(registryOps, expected)
                 .getOrThrow();

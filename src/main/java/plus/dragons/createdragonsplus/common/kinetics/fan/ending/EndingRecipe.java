@@ -52,9 +52,9 @@ public record EndingRecipe(List<ProcessingOutput> results, List<Ingredient> ingr
         return CDPRecipes.ENDING.getType();
     }
 
-    public static final class Serializer extends SimpleFanRecipeSerializer<EndingRecipe> {
-        public Serializer() {
-            super(EndingRecipe::new);
-        }
+    public static final class Serializer {
+        public static final RecipeSerializer<EndingRecipe> INSTANCE = SimpleFanRecipeSerializer.create(EndingRecipe::new);
+
+        private Serializer() {}
     }
 }

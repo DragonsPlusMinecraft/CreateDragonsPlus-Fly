@@ -1,9 +1,9 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'java-library'
     id 'maven-publish'
-    id 'me.modmuss50.mod-publish-plugin' version '2.0.0-beta.2'
-    id 'com.diffplug.spotless' version '7.0.2'
+    id 'me.modmuss50.mod-publish-plugin' version '2.1.1'
+    id 'com.diffplug.spotless' version '8.9.0'
     id 'idea'
 }
 
@@ -15,7 +15,7 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -62,9 +62,7 @@ sourceSets {
     apiTest {
         java.srcDir 'src/apiTest/java'
         compileClasspath += sourceSets.main.output
-        compileClasspath += sourceSets.client.output
-        compileClasspath += sourceSets.client.compileClasspath
-        compileClasspath += sourceSets.test.compileClasspath
+        compileClasspath += sourceSets.main.compileClasspath
     }
 }
 
@@ -89,17 +87,16 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    api "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    api("maven.modrinth:create-fly:${create_fly_version}") { transitive = false }
 
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modApi "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    modApi("maven.modrinth:create-fly:${create_fly_version}") { transitive = false }
-
-    modClientCompileOnly "maven.modrinth:jei:${jei_version}"
-    modClientRuntimeOnly "maven.modrinth:jei:${jei_version}"
+    clientCompileOnly "maven.modrinth:jei:${jei_version}"
+    clientRuntimeOnly "maven.modrinth:jei:${jei_version}"
 
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -109,6 +106,7 @@ processResources {
     inputs.property 'loader_version', loader_version
     inputs.property 'fabric_api_version', fabric_api_version
     inputs.property 'create_version_range', create_version_range
+    inputs.property 'jei_version', jei_version
 
     filesMatching('fabric.mod.json') {
         expand(
@@ -116,7 +114,8 @@ processResources {
                 minecraft_version: minecraft_version,
                 loader_version: loader_version,
                 fabric_api_version: fabric_api_version,
-                create_version_range: create_version_range
+                create_version_range: create_version_range,
+                jei_version: jei_version
         )
     }
 
@@ -126,7 +125,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 tasks.withType(Test).configureEach {
@@ -158,10 +157,6 @@ tasks.named('build').configure {
     dependsOn tasks.named('compileApiTestJava')
 }
 
-tasks.named('compileApiTestJava').configure {
-    dependsOn tasks.named('compileClientJava')
-}
-
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
@@ -182,8 +177,8 @@ publishing {
 }
 
 publishMods {
-    file = remapJar.archiveFile
-    additionalFiles.from remapSourcesJar.archiveFile
+    file = jar.archiveFile
+    additionalFiles.from sourcesJar.archiveFile
     changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText
     version = mod_version
     type = STABLE

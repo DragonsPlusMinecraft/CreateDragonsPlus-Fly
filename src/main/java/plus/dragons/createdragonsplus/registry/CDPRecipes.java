@@ -62,10 +62,10 @@ public final class CDPRecipes {
         freezingType = registerType(FREEZING.getId());
         sandingType = registerType(SANDING.getId());
         endingType = registerType(ENDING.getId());
-        coloringSerializer = registerSerializer(COLORING.getId(), new ColoringRecipe.Serializer());
-        freezingSerializer = registerSerializer(FREEZING.getId(), new FreezingRecipe.Serializer());
-        sandingSerializer = registerSerializer(SANDING.getId(), new SandingRecipe.Serializer());
-        endingSerializer = registerSerializer(ENDING.getId(), new EndingRecipe.Serializer());
+        coloringSerializer = registerSerializer(COLORING.getId(), ColoringRecipe.Serializer.INSTANCE);
+        freezingSerializer = registerSerializer(FREEZING.getId(), FreezingRecipe.Serializer.INSTANCE);
+        sandingSerializer = registerSerializer(SANDING.getId(), SandingRecipe.Serializer.INSTANCE);
+        endingSerializer = registerSerializer(ENDING.getId(), EndingRecipe.Serializer.INSTANCE);
         RecipeSynchronization.synchronizeRecipeSerializer(coloringSerializer);
         RecipeSynchronization.synchronizeRecipeSerializer(freezingSerializer);
         RecipeSynchronization.synchronizeRecipeSerializer(sandingSerializer);

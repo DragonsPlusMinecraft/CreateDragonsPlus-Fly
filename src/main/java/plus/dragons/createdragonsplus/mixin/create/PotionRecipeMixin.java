@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import org.spongepowered.asm.mixin.Mixin;
@@ -51,7 +50,7 @@ public abstract class PotionRecipeMixin {
         List<Map.Entry<Identifier, PotionRecipe>> originals = recipes.entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof PotionRecipe)
                 .map(entry -> Map.entry(entry.getKey(), (PotionRecipe) entry.getValue()))
-                .filter(entry -> entry.getValue().ingredient().test(new ItemStack(Items.DRAGON_BREATH)))
+                .filter(entry -> entry.getValue().ingredient().acceptsItem(Items.DRAGON_BREATH.builtInRegistryHolder()))
                 .sorted(Map.Entry.comparingByKey(Comparator.comparing(Identifier::toString)))
                 .toList();
         List<Map.Entry<Identifier, Recipe<?>>> additions = new ArrayList<>();

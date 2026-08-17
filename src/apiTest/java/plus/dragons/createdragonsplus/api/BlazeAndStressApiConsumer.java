@@ -18,33 +18,28 @@
 
 package plus.dragons.createdragonsplus.api;
 
-import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import plus.dragons.createdragonsplus.api.recipe.CDPRecipeTypeInfo;
+import plus.dragons.createdragonsplus.api.registry.CDPFluidEntry;
 import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
-import plus.dragons.createdragonsplus.client.processing.blaze.BlazeRenderModelProvider;
-import plus.dragons.createdragonsplus.client.processing.blaze.BlazeRenderModels;
+import plus.dragons.createdragonsplus.common.behaviours.BehaviourProvider;
 import plus.dragons.createdragonsplus.common.processing.blaze.BlazeBlock;
 import plus.dragons.createdragonsplus.common.processing.blaze.BlazeBlockEntity;
-import plus.dragons.createdragonsplus.common.processing.blaze.BlazeBlockRenderer;
-import plus.dragons.createdragonsplus.common.processing.blaze.BlazeBlockVisual;
 import plus.dragons.createdragonsplus.common.processing.blaze.BlazeMovementBehaviour;
-import plus.dragons.createdragonsplus.common.processing.blaze.BlazeMovementRenderBehaviour;
+import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 import plus.dragons.createdragonsplus.config.StressConfig;
+import plus.dragons.createdragonsplus.fluid.dye.DyeVariant;
+import plus.dragons.createdragonsplus.fluid.dye.DyeVariantRegistry;
 
 /** Compile-only downstream consumer that protects the public addon API. */
 final class BlazeAndStressApiConsumer {
     private BlazeAndStressApiConsumer() {}
-
-    static void registerClientModels(Block block, BlazeMovementBehaviour movement) {
-        BlazeRenderModels.register(block, BlazeRenderModelProvider.hat(context -> null));
-        BlazeMovementRenderBehaviour.attachTo(movement);
-    }
 
     static void registerStress(
             ConsumerStressConfig config,
@@ -54,6 +49,37 @@ final class BlazeAndStressApiConsumer {
         config.setImpact(blockId, 4);
         config.setCapacity(block, 16);
         config.setNoImpact(entry);
+        entry.getId();
+        entry.get();
+        entry.is(block);
+    }
+
+    static void consumeCommonApi(
+            CDPFluidEntry<?> fluid,
+            BehaviourProvider behaviourProvider,
+            BlazeMovementBehaviour movement) {
+        fluid.getId();
+        fluid.getSource();
+        fluid.getFlowing();
+        fluid.getBucket();
+        fluid.getBlock();
+        behaviourProvider.getAllBehaviours();
+        movement.disableBlockEntityRendering();
+        UpdateRecipesEvent.EVENT.register(event -> event.recipes());
+    }
+
+    static CreateDragonsPlusPlugin createEarlyDyeVariantPlugin(DyeVariant variant) {
+        return registry -> registry.add(variant);
+    }
+
+    static void populateDyeVariants(DyeVariantRegistry.Builder registry, DyeVariant variant) {
+        registry.add(variant);
+    }
+
+    static <R extends Recipe<?>> void consumeRecipeType(CDPRecipeTypeInfo<R> recipeType) {
+        recipeType.getId();
+        recipeType.getType();
+        recipeType.getSerializer();
     }
 
     abstract static class ConsumerBlazeBlock extends BlazeBlock<ConsumerBlazeBlockEntity> {
@@ -81,21 +107,6 @@ final class BlazeAndStressApiConsumer {
         @Override
         public HeatLevel getHeatLevel() {
             return HeatLevel.KINDLED;
-        }
-    }
-
-    static class ConsumerBlazeRenderer extends BlazeBlockRenderer<ConsumerBlazeBlockEntity> {
-        ConsumerBlazeRenderer(BlockEntityRendererProvider.Context context) {
-            super(context, true);
-        }
-    }
-
-    static class ConsumerBlazeVisual extends BlazeBlockVisual<ConsumerBlazeBlockEntity> {
-        ConsumerBlazeVisual(
-                VisualizationContext context,
-                ConsumerBlazeBlockEntity blockEntity,
-                float partialTick) {
-            super(context, blockEntity, partialTick);
         }
     }
 

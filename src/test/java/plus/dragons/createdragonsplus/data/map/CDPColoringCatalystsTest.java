@@ -19,17 +19,26 @@
 package plus.dragons.createdragonsplus.data.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import com.google.gson.JsonParser;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import plus.dragons.createdragonsplus.fluid.dye.DyeVariantRegistry;
 
 class CDPColoringCatalystsTest {
     private static final Identifier RED = Identifier.withDefaultNamespace("red");
     private static final Identifier BLUE = Identifier.withDefaultNamespace("blue");
     private static final Identifier GREEN = Identifier.withDefaultNamespace("green");
+
+    @BeforeAll
+    static void bootstrapDyeVariants() {
+        DyeVariantRegistry.bootstrap();
+    }
 
     @Test
     void higherPriorityLayersOverrideMatchingSelectors() {
@@ -53,6 +62,29 @@ class CDPColoringCatalystsTest {
         assertEquals(
                 Map.of("minecraft:lava", BLUE),
                 CDPColoringCatalysts.mergeLayers(List.of(low, replacement)).values());
+    }
+
+    @Test
+    void parsesDirectTagAndConditionalObjectValues() {
+        var root = JsonParser.parseString("""
+                {
+                  "replace": true,
+                  "values": {
+                    "minecraft:water": "minecraft:red",
+                    "#c:water": { "value": "minecraft:blue" },
+                    "not an id": "minecraft:green",
+                    "minecraft:lava": "test:unknown_dye"
+                  }
+                }
+                """).getAsJsonObject();
+
+        CDPColoringCatalysts.Layer parsed = CDPColoringCatalysts.parseLayer(root, "unit test");
+
+        assertNotNull(parsed);
+        assertEquals(true, parsed.replace());
+        assertEquals(
+                ordered(Map.entry("minecraft:water", RED), Map.entry("#c:water", BLUE)),
+                parsed.values());
     }
 
     @SafeVarargs

@@ -45,7 +45,6 @@ import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -498,11 +497,10 @@ public final class CDPPonderScenesImpl {
 
     private static void dyeArmorStand(Entity entity) {
         ArmorStand armorStand = (ArmorStand) entity;
-        DyeItem limeDye = DyeItem.byColor(DyeColor.LIME);
         for (EquipmentSlot slot : List.of(
                 EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
             ItemStack armor = armorStand.getItemBySlot(slot);
-            armorStand.setItemSlot(slot, DyedItemColor.applyDyes(armor, List.of(limeDye)));
+            armorStand.setItemSlot(slot, DyedItemColor.applyDyes(armor, List.of(DyeColor.LIME)));
         }
     }
 

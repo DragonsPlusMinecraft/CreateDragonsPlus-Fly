@@ -36,7 +36,7 @@ public abstract class ReloadableServerResourcesMixin {
     @Final
     private RecipeManager recipes;
 
-    @Inject(method = "updateStaticRegistryTags()V", at = @At("TAIL"))
+    @Inject(method = "updateComponentsAndStaticRegistryTags()V", at = @At("TAIL"))
     private void createDragonsPlus$afterStaticTagsUpdated(CallbackInfo callbackInfo) {
         CDPColoringCatalysts.applyAfterTags();
         UpdateRecipesEvent.fire(recipes);

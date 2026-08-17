@@ -28,7 +28,7 @@ import plus.dragons.createdragonsplus.registry.CDPAttachments;
 
 @Mixin(BottleItem.class)
 public abstract class BottleItemMixin {
-    @Inject(method = "method_7726", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "lambda$use$0", at = @At("HEAD"), cancellable = true)
     private static void createDragonsPlus$acceptVaporizedDragonBreath(
             AreaEffectCloud cloud, CallbackInfoReturnable<Boolean> callback) {
         if (Boolean.TRUE.equals(cloud.getAttached(CDPAttachments.DRAGON_BREATH_CLOUD))) {

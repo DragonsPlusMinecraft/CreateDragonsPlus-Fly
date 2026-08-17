@@ -26,9 +26,9 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.criterion.CriterionValidator;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 
 /** A small trigger that can be awarded directly by library consumers. */
 public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, CriterionTriggerInstance {
@@ -69,5 +69,5 @@ public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, Criteri
     }
 
     @Override
-    public void validate(CriterionValidator validator) {}
+    public void validate(ValidationContextSource context) {}
 }

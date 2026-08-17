@@ -44,10 +44,10 @@
     "fabricloader": ">=${loader_version}",
     "fabric-api": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version}",
-    "java": ">=21",
+    "java": ">=25",
     "create": "${create_version_range}"
   },
   "suggests": {
-    "jei": "27.4.0.15"
+    "jei": "${jei_version}"
   }
 }

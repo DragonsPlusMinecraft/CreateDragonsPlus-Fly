@@ -20,12 +20,11 @@ package plus.dragons.createdragonsplus.client.processing.blaze;
 
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.content.processing.burner.BlazeBurnerRenderer.BlazeBurnerRenderData;
-import com.zurrtum.create.client.content.processing.burner.BlazeBurnerRenderer.HatRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -63,17 +62,20 @@ public final class BlazeRenderModels {
     public static void apply(BlazeBurnerRenderData data, BlazeRenderContext context) {
         PartialModel goggles = goggles(context);
         if (goggles != null) {
-            data.goggles = CachedBuffers.partial(goggles, context.state());
-            data.gogglesHeadY = data.headY + 0.5F;
+            data.goggles = CachedBuffers.partial(goggles, context.state())
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .extractRenderState();
         }
 
         PartialModel hat = hat(context);
         if (hat != null) {
-            data.hat = new HatRenderState();
-            data.hat.layer = RenderTypes.cutoutMovingBlock();
-            data.hat.model = CachedBuffers.partial(hat, context.state());
-            data.hat.angle = data.horizontalAngle + Mth.PI;
-            data.hat.offset = data.headY + 0.75F;
+            data.hat = CachedBuffers.partial(hat, context.state())
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .extractRenderState();
+            data.hatScale = false;
+            data.hatAngle = data.horizontalAngle == null
+                    ? new org.joml.Quaternionf().setAngleAxis(Mth.PI, 0, 1, 0)
+                    : new org.joml.Quaternionf(data.horizontalAngle).rotateY(Mth.PI);
         }
     }
 }

@@ -19,13 +19,13 @@
 package plus.dragons.createdragonsplus.client.fluid;
 
 import com.zurrtum.create.client.AllFluidConfigs;
-import com.zurrtum.create.client.infrastructure.fluid.FluidConfig;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
-import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
+import org.jetbrains.annotations.Nullable;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.api.registry.CDPFluidEntry;
 import plus.dragons.createdragonsplus.config.CDPClientConfig;
@@ -45,33 +45,45 @@ public final class CDPFluidRenderers {
         for (DyeVariant variant : DyeVariantRegistry.all()) {
             register(
                     CDPFluids.DYES_BY_VARIANT.get(variant.id()),
-                    new SimpleFluidRenderHandler(DYE_STILL, DYE_FLOW, 0xFF000000 | variant.color()),
+                    DYE_STILL,
+                    DYE_FLOW,
+                    variant.color(),
                     variant.color(),
                     () -> 96.0F * CDPClientConfig.get().dyeVisionMultiplier.getF() / 256.0F);
         }
         register(
                 CDPFluids.DRAGON_BREATH,
-                new SimpleFluidRenderHandler(DRAGON_STILL, DRAGON_FLOW),
+                DRAGON_STILL,
+                DRAGON_FLOW,
+                null,
                 0xDE9DC5,
                 () -> 96.0F * CDPClientConfig.get().dragonBreathVisionMultiplier.getF() / 256.0F);
     }
 
     private static void register(
             CDPFluidEntry<? extends Fluid> entry,
-            SimpleFluidRenderHandler handler,
+            Identifier stillTexture,
+            Identifier flowingTexture,
+            @Nullable Integer tintColor,
             int fogColor,
             java.util.function.Supplier<Float> fogDistance) {
         Fluid source = entry.getSource();
         Fluid flowing = entry.getFlowing();
-        FluidRenderHandlerRegistry.INSTANCE.register(source, flowing, handler);
-        BlockRenderLayerMap.putFluids(ChunkSectionLayer.TRANSLUCENT, source, flowing);
-        FluidConfig config = new FluidConfig(
-                () -> handler.getFluidSprites(null, null, source.defaultFluidState())[0],
-                () -> handler.getFluidSprites(null, null, source.defaultFluidState())[1],
-                components -> 0xFF000000 | fogColor,
-                fogDistance,
-                fogColor);
-        AllFluidConfigs.ALL.put(source, config);
-        AllFluidConfigs.ALL.put(flowing, config);
+        BlockTintSource tint = tintColor == null ? null : state -> 0xFF000000 | tintColor;
+        FluidModel.Unbaked model = new FluidModel.Unbaked(
+                new Material(stillTexture, true),
+                new Material(flowingTexture, true),
+                null,
+                tint);
+        FluidRenderingRegistry.register(source, flowing, model);
+
+        AllFluidConfigs.FOG_COLOR.put(source, fogColor);
+        AllFluidConfigs.FOG_COLOR.put(flowing, fogColor);
+        AllFluidConfigs.FOG_DISTANCE.put(source, fogDistance::get);
+        AllFluidConfigs.FOG_DISTANCE.put(flowing, fogDistance::get);
+        if (tintColor != null) {
+            AllFluidConfigs.TINT.put(source, (fluid, components) -> 0xFF000000 | tintColor);
+            AllFluidConfigs.TINT.put(flowing, (fluid, components) -> 0xFF000000 | tintColor);
+        }
     }
 }

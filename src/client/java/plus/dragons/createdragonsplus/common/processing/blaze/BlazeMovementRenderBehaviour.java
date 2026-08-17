@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.common.processing.blaze;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -138,6 +139,7 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
             Font textRenderer,
             MovementContext context,
             VirtualRenderWorld renderWorld,
+            Pose transform,
             Matrix4f worldMatrix) {
         if (!shouldRender(context)) {
             return null;
@@ -148,7 +150,7 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
             heatLevel = HeatLevel.SMOULDERING;
         }
         float horizontalAngle = AngleHelper.rad(getHeadAngle(context).getValue(AnimationTickHolder.getPartialTicks(context.world)));
-        BlazeMovementState renderState = new BlazeMovementState(context.localPos);
+        BlazeMovementState renderState = new BlazeMovementState(transform, context.localPos);
         renderState.data = BlazeBurnerRenderer.getBlazeBurnerRenderData(
                 context.world,
                 state,
@@ -165,16 +167,22 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
         return renderState;
     }
 
-    public static class BlazeMovementState extends MovementRenderState {
+    public static class BlazeMovementState implements MovementRenderState {
         public BlazeBurnerRenderer.BlazeBurnerRenderData data;
+        private final Pose transform;
+        private final BlockPos pos;
 
-        public BlazeMovementState(BlockPos pos) {
-            super(pos);
+        public BlazeMovementState(Pose transform, BlockPos pos) {
+            this.transform = transform;
+            this.pos = pos;
         }
 
         @Override
-        public void render(PoseStack matrices, SubmitNodeCollector queue) {
-            data.render(matrices, queue);
+        public void submit(PoseStack matrices, SubmitNodeCollector queue) {
+            matrices.pushPose();
+            transform(matrices, transform, pos);
+            data.submit(matrices, queue);
+            matrices.popPose();
         }
     }
 }

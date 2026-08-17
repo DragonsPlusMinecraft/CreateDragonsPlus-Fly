@@ -20,6 +20,7 @@ package plus.dragons.createdragonsplus.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,20 +40,17 @@ import plus.dragons.createdragonsplus.registry.CDPBlocks;
 import plus.dragons.createdragonsplus.registry.CDPFluids;
 
 public final class CDPCauldrons {
-    public static final CauldronInteraction.InteractionMap DRAGON_BREATH = CauldronInteraction.newInteractionMap("create_dragons_plus_dragon_breath");
+    public static final CauldronInteraction.Dispatcher DRAGON_BREATH = CauldronInteractions.newDispatcher("create_dragons_plus_dragon_breath");
 
     private CDPCauldrons() {}
 
     public static void register() {
-        CauldronInteraction.EMPTY
-                .map()
-                .put(CDPFluids.DRAGON_BREATH.getBucket(), CDPCauldrons::emptyBucketIntoEmptyCauldron);
-        CauldronInteraction.EMPTY
-                .map()
-                .put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottleIntoEmptyCauldron);
-        DRAGON_BREATH.map().put(Items.BUCKET, CDPCauldrons::fillBucket);
-        DRAGON_BREATH.map().put(Items.GLASS_BOTTLE, CDPCauldrons::fillBottle);
-        DRAGON_BREATH.map().put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottle);
+        CauldronInteractions.EMPTY.put(
+                CDPFluids.DRAGON_BREATH.getBucket(), CDPCauldrons::emptyBucketIntoEmptyCauldron);
+        CauldronInteractions.EMPTY.put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottleIntoEmptyCauldron);
+        DRAGON_BREATH.put(Items.BUCKET, CDPCauldrons::fillBucket);
+        DRAGON_BREATH.put(Items.GLASS_BOTTLE, CDPCauldrons::fillBottle);
+        DRAGON_BREATH.put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottle);
     }
 
     private static InteractionResult emptyBucketIntoEmptyCauldron(
@@ -60,7 +58,7 @@ public final class CDPCauldrons {
         if (!enabled()) {
             return InteractionResult.PASS;
         }
-        return CauldronInteraction.emptyBucket(
+        return CauldronInteractions.emptyBucket(
                 level,
                 pos,
                 player,
@@ -78,7 +76,7 @@ public final class CDPCauldrons {
         if (!enabled()) {
             return InteractionResult.PASS;
         }
-        return CauldronInteraction.fillBucket(
+        return CauldronInteractions.fillBucket(
                 state,
                 level,
                 pos,

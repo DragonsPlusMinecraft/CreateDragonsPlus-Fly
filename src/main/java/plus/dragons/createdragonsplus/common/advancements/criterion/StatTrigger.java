@@ -28,13 +28,13 @@ import java.util.Set;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.criterion.CriterionValidator;
 import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.util.CDPCodecs;
 
@@ -108,6 +108,6 @@ public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance>
         }
 
         @Override
-        public void validate(CriterionValidator validator) {}
+        public void validate(ValidationContextSource context) {}
     }
 }

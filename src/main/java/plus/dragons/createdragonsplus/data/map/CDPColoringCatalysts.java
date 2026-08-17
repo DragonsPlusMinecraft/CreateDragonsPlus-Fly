@@ -30,7 +30,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -62,9 +61,7 @@ public final class CDPColoringCatalysts {
             return;
         }
         registered = true;
-        DataResourceLoader loader = DataResourceLoader.get();
-        loader.registerReloader(RELOADER_ID, new Reloader());
-        loader.addReloaderOrdering(ResourceReloaderKeys.Server.RECIPES, RELOADER_ID);
+        DataResourceLoader.get().registerReloadListener(RELOADER_ID, registries -> new Reloader());
     }
 
     public static Snapshot snapshot() {
@@ -127,7 +124,7 @@ public final class CDPColoringCatalysts {
         return mergeLayers(layers);
     }
 
-    private static @Nullable Layer parseLayer(JsonObject root, String source) {
+    static @Nullable Layer parseLayer(JsonObject root, String source) {
         if (!conditionsPass(root, source)) {
             return null;
         }

@@ -1,13 +1,13 @@
 # Modpack and datapack notes
 
-This Create-Fly fork targets Minecraft 1.21.11 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
+This Create-Fly fork targets Minecraft 26.1.2 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
 
 ## Required mods
 
-- Fabric Loader 0.18.4 or newer
-- Fabric API 0.141.3 for Minecraft 1.21.11 or newer
-- Create-Fly 6.0.9-5 (`>=6.0.9-5 <6.1.0`)
-- JEI 27.4.0.15 is optional but supported
+- Fabric Loader 0.19.3 or newer
+- Fabric API 0.155.2 for Minecraft 26.1.2 or newer
+- Create-Fly 6.0.9-4 (`>=6.0.9-4 <6.1.0`)
+- JEI 29.6.2.38 is optional but supported
 
 ## Configuration
 
@@ -39,7 +39,7 @@ The common configuration controls feature availability, the server configuration
 ### Blocks
 
 - `create_dragons_plus:passive_block_freezers` contains Bulk Freezing catalysts.
-- `create_dragons_plus:fan_processing_catalysts/sanding` contains Bulk Sanding catalysts and keeps the soft `c:quicksands` compatibility tag.
+- `create_dragons_plus:fan_processing_catalysts/sanding` contains Bulk Sanding catalysts and keeps the 26.1 convention tag `c:sands`.
 - `create_dragons_plus:fan_processing_catalysts/ending` contains Bulk Ending catalysts.
 - `create_dragons_plus:not_applicable_for_polishing` excludes blocks from generated polishing recipes.
 
@@ -83,4 +83,4 @@ Fluid Hatch proxies Fabric `FluidStorage.SIDED` from its exposed side to the adj
 
 ## Disabled integrations
 
-The seven NeoForge integration implementations are not part of this release. Do not declare compatibility based on the old Dye Depot, Dyenamics, Arts & Crafts, Sable/Simulated, Create: Garnished, Create: Dreams & Desires, or Aether integration behavior. Add-ons may instead register their own dye variants through the `create_dragons_plus` Fabric entrypoint described in `MIGRATION.md`.
+The seven NeoForge integration implementations are not part of this release. Do not declare compatibility based on the old Dye Depot, Dyenamics, Arts & Crafts, Sable/Simulated, Create: Garnished, Create: Dreams & Desires, or Aether integration behavior. Add-ons may instead register their own dye variants through the `create_dragons_plus` Fabric entrypoint described in [README.md](README.md).

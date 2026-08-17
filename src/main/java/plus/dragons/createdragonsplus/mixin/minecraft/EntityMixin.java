@@ -18,40 +18,56 @@
 
 package plus.dragons.createdragonsplus.mixin.minecraft;
 
-import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.level.material.Fluid;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import plus.dragons.createdragonsplus.registry.CDPTags;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
     @Shadow
-    protected boolean wasTouchingWater;
+    @Final
+    private EntityFluidInteraction fluidInteraction;
 
-    @Shadow
-    protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
+    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;<init>(Ljava/util/Set;)V"), index = 0)
+    private Set<TagKey<Fluid>> createDragonsPlus$trackSwimmableFluid(Set<TagKey<Fluid>> trackedFluids) {
+        Set<TagKey<Fluid>> expanded = new HashSet<>(trackedFluids);
+        expanded.add(CDPTags.SWIMMABLE_FLUIDS);
+        return expanded;
+    }
 
-    @Shadow
-    public abstract boolean updateFluidHeightAndDoFluidPushing(TagKey<Fluid> tag, double motionScale);
+    @ModifyExpressionValue(method = "updateFluidInteraction", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;isInFluid(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))
+    private boolean createDragonsPlus$treatSwimmableFluidAsWater(boolean touchingWater) {
+        return touchingWater || fluidInteraction.isInFluid(CDPTags.SWIMMABLE_FLUIDS);
+    }
 
-    @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"), cancellable = true)
-    private void createDragonsPlus$updateSwimmableFluid(CallbackInfoReturnable<Boolean> callback) {
-        if (!updateFluidHeightAndDoFluidPushing(CDPTags.SWIMMABLE_FLUIDS, 0.014)) {
-            return;
+    @Inject(method = "updateFluidInteraction", at = @At("RETURN"))
+    private void createDragonsPlus$applySwimmableFluidCurrent(CallbackInfoReturnable<Boolean> callback) {
+        Entity entity = (Entity) (Object) this;
+        if (entity.isPushedByFluid() && fluidInteraction.isInFluid(CDPTags.SWIMMABLE_FLUIDS)) {
+            fluidInteraction.applyCurrentTo(CDPTags.SWIMMABLE_FLUIDS, entity, 0.014);
         }
-        fluidHeight.put(
-                FluidTags.WATER,
-                Math.max(
-                        fluidHeight.getDouble(FluidTags.WATER),
-                        fluidHeight.getDouble(CDPTags.SWIMMABLE_FLUIDS)));
-        wasTouchingWater = true;
-        callback.setReturnValue(true);
+    }
+
+    @Inject(method = "getFluidHeight", at = @At("HEAD"), cancellable = true)
+    private void createDragonsPlus$includeSwimmableFluidHeight(
+            TagKey<Fluid> tag, CallbackInfoReturnable<Double> callback) {
+        if (tag.equals(FluidTags.WATER)) {
+            callback.setReturnValue(Math.max(
+                    fluidInteraction.getFluidHeight(FluidTags.WATER),
+                    fluidInteraction.getFluidHeight(CDPTags.SWIMMABLE_FLUIDS)));
+        }
     }
 }

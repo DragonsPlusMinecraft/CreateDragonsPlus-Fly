@@ -52,9 +52,9 @@ public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ing
         return CDPRecipes.SANDING.getType();
     }
 
-    public static final class Serializer extends SimpleFanRecipeSerializer<SandingRecipe> {
-        public Serializer() {
-            super(SandingRecipe::new);
-        }
+    public static final class Serializer {
+        public static final RecipeSerializer<SandingRecipe> INSTANCE = SimpleFanRecipeSerializer.create(SandingRecipe::new);
+
+        private Serializer() {}
     }
 }
