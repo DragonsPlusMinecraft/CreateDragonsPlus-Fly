@@ -94,6 +94,7 @@
   "item.create_dragons_plus.white_dye_bucket": "白色の液体染料入りバケツ",
   "item.create_dragons_plus.yellow_dye_bucket": "黄色の液体染料入りバケツ",
   "itemGroup.create_dragons_plus.base": "Create: Dragons Plus",
+  "recipe.create_dragons_plus.automated_coloring": "Automated Coloring",
   "recipe.create_dragons_plus.fan_coloring": "一括着色",
   "recipe.create_dragons_plus.fan_coloring.fan": "液体染料の後ろのケース入りファン",
   "recipe.create_dragons_plus.fan_ending": "　一括エンダー加工",

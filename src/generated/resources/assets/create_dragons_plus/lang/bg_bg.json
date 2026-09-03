@@ -94,6 +94,7 @@
   "item.create_dragons_plus.white_dye_bucket": "Кофа с бяла боя",
   "item.create_dragons_plus.yellow_dye_bucket": "Кофа с жълта боя",
   "itemGroup.create_dragons_plus.base": "Create: Dragons Plus",
+  "recipe.create_dragons_plus.automated_coloring": "Automated Coloring",
   "recipe.create_dragons_plus.fan_coloring": "Масово оцветяване",
   "recipe.create_dragons_plus.fan_coloring.fan": "Вентилатор зад течна боя",
   "recipe.create_dragons_plus.fan_ending": "Масово ендване",

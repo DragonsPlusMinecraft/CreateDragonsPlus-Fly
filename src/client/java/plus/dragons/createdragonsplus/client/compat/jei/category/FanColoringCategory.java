@@ -18,6 +18,7 @@
 
 package plus.dragons.createdragonsplus.client.compat.jei.category;
 
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -25,8 +26,6 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
@@ -39,7 +38,7 @@ import plus.dragons.createdragonsplus.registry.CDPFluids;
 
 public final class FanColoringCategory extends AbstractFanCategory<ColoringRecipe> {
     public FanColoringCategory() {
-        super("coloring", firstDyeBucket());
+        super("coloring", DyeFluidCategoryHelper.createIcon(AllItems.PROPELLER.getDefaultInstance()));
     }
 
     @Override
@@ -58,6 +57,7 @@ public final class FanColoringCategory extends AbstractFanCategory<ColoringRecip
         builder.addInvisibleIngredients(RecipeIngredientRole.CRAFTING_STATION)
                 .add(fluid.getSource(), FluidUnits.BUCKET, DataComponentPatch.EMPTY)
                 .add(fluid.getBucket().getDefaultInstance());
+        DyeFluidCategoryHelper.addDyeItemLookupAlias(builder, entry.value().color());
     }
 
     @Override
@@ -74,12 +74,5 @@ public final class FanColoringCategory extends AbstractFanCategory<ColoringRecip
     protected BlockState catalystState(RecipeHolder<ColoringRecipe> entry) {
         var fluid = CDPFluids.DYES_BY_VARIANT.get(entry.value().color());
         return fluid == null ? Blocks.WATER.defaultBlockState() : fluid.getBlock().defaultBlockState();
-    }
-
-    private static ItemStack firstDyeBucket() {
-        return CDPFluids.DYES_BY_VARIANT.values().stream()
-                .findFirst()
-                .map(fluid -> fluid.getBucket().getDefaultInstance())
-                .orElseGet(() -> Items.BUCKET.getDefaultInstance());
     }
 }

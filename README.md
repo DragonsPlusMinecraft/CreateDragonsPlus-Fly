@@ -2,7 +2,7 @@
 
 Create: Dragons Plus is a shared library for DragonsPlusMinecraft Create add-ons. This fork targets **Minecraft 1.21.11**, **Fabric**, and [Create-Fly](https://modrinth.com/mod/create-fly) `6.0.9-5`.
 
-The active source is [MarbleGateKeeper/CreateDragonsPlus-Fly](https://github.com/MarbleGateKeeper/CreateDragonsPlus-Fly). The seven optional integrations from the NeoForge project are not included in this first Fabric release.
+The active source is [MarbleGateKeeper/CreateDragonsPlus-Fly](https://github.com/MarbleGateKeeper/CreateDragonsPlus-Fly). The eight optional integrations from the NeoForge project, including Ars Nouveau, are not included in this Fabric release.
 
 ## Dependency
 
@@ -18,7 +18,7 @@ dependencies {
 
 The published library exposes Fabric API and Create-Fly through Gradle `api`/Maven compile dependencies. Consumers normally do not need to declare them again. The supported Create-Fly range is `>=6.0.9-5 <6.1.0`.
 
-The current preview is `1.11.4-p2`. It restores server-safe Blaze machine foundations and stress configuration for downstream addons. Blaze renderers, Visuals, model providers, and contraption render attachments are client-only APIs.
+The current release is `1.11.8`. It includes server-safe Blaze machine foundations, stress configuration for downstream addons, and dedicated Automated Coloring recipes in JEI. Blaze renderers, Visuals, model providers, contraption render attachments, and JEI integration are client-only APIs.
 
 Add-ons that provide dye variants should declare the early entrypoint below. Providers are applied in mod-ID order, duplicate variant IDs are rejected, and the registry is frozen before blocks and fluids are bootstrapped.
 
@@ -31,8 +31,6 @@ Add-ons that provide dye variants should declare the early entrypoint below. Pro
   }
 }
 ```
-
-See [MIGRATION.md](MIGRATION.md) for the API changes from the NeoForge/Registrate release.
 
 ## Development
 

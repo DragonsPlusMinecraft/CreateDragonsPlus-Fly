@@ -73,6 +73,8 @@ Higher-priority packs override lower-priority selectors. Invalid selectors, miss
 
 Automatic Bulk Coloring detects supported vanilla dyeing recipes. Automatic Bulk Sanding rebuilds polishing, de-oxidizing, and wax-removal recipes after recipe reload. Dragon heads only activate Bulk Ending when they face the incoming air current.
 
+With JEI installed, dye-fluid mixer recipes appear in a dedicated Automated Coloring category. Looking up a dye item, or any equivalent item in its dye tag, shows both Automated Coloring and Bulk Coloring recipes.
+
 Fabric/Create-Fly fluid amounts use 81,000 units per bucket. A quarter bucket is 20,250 units, and automatic dye-fluid coloring consumes 2,532 units per item.
 
 ## Fluids and Fluid Hatch
@@ -80,7 +82,3 @@ Fabric/Create-Fly fluid amounts use 81,000 units per bucket. A quarter bucket is
 Dye fluids and Liquid Dragon's Breath support buckets, cauldrons, open pipes, entity/item contact behavior, and environment-specific vaporization. Dragon's Breath also supports dripstone cauldron filling when enabled.
 
 Fluid Hatch proxies Fabric `FluidStorage.SIDED` from its exposed side to the adjacent target. It supports Fabric fluid containers and Create-Fly's generic emptying/filling recipes, and its filter accepts fluid filters.
-
-## Disabled integrations
-
-The seven NeoForge integration implementations are not part of this release. Do not declare compatibility based on the old Dye Depot, Dyenamics, Arts & Crafts, Sable/Simulated, Create: Garnished, Create: Dreams & Desires, or Aether integration behavior. Add-ons may instead register their own dye variants through the `create_dragons_plus` Fabric entrypoint described in `MIGRATION.md`.

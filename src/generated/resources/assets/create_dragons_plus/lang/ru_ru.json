@@ -94,6 +94,7 @@
   "item.create_dragons_plus.white_dye_bucket": "Ведро белого красителя",
   "item.create_dragons_plus.yellow_dye_bucket": "Ведро жёлтого красителя",
   "itemGroup.create_dragons_plus.base": "Create: Dragons Plus",
+  "recipe.create_dragons_plus.automated_coloring": "Automated Coloring",
   "recipe.create_dragons_plus.fan_coloring": "Массовая окраска",
   "recipe.create_dragons_plus.fan_coloring.fan": "Вентилятор за жидким красителем",
   "recipe.create_dragons_plus.fan_ending": "Массовое эндерирование",

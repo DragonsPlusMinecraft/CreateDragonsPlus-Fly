@@ -41,6 +41,7 @@ import plus.dragons.createdragonsplus.registry.CDPItems;
 public final class CreateDragonsPlusClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        CDPPartialModels.register();
         BlazeClientHandler.register();
         CDPClientConfig.register();
         AllItemTooltips.register(CDPItems.FLUID_HATCH.get());
@@ -50,7 +51,6 @@ public final class CreateDragonsPlusClient implements ClientModInitializer {
                 blockEntity -> new FilteringBehaviour<>(blockEntity, new HatchFilterSlot()));
         BlockEntityRenderers.register(
                 CDPBlockEntities.FLUID_HATCH.get(), SmartBlockEntityRenderer::new);
-        CDPPartialModels.register();
         PonderIndex.addPlugin(new CDPPonderPlugin());
         ClientConfigurationNetworking.registerGlobalReceiver(
                 ColoringCatalystSyncPayload.TYPE,
