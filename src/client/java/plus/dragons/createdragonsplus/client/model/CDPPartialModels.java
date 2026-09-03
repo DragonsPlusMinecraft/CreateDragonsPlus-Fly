@@ -22,14 +22,14 @@ import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.Create;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.resources.Identifier;
-import plus.dragons.createdragonsplus.registry.CDPItems;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 
 public final class CDPPartialModels {
     private CDPPartialModels() {}
 
     public static void register() {
-        registerRarePackage(CDPItems.RARE_BLAZE_PACKAGE.getId(), 12, 10);
-        registerRarePackage(CDPItems.RARE_MARBLE_GATE_PACKAGE.getId(), 12, 10);
+        registerRarePackage(CreateDragonsPlus.id("rare_blaze_package"), 12, 10);
+        registerRarePackage(CreateDragonsPlus.id("rare_marble_gate_package"), 12, 10);
     }
 
     private static void registerRarePackage(Identifier id, int width, int height) {

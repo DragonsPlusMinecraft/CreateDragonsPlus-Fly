@@ -197,6 +197,7 @@ public final class CDPCoreDataProvider implements DataProvider {
                 "block." + MOD_ID + ".fluid_hatch.tooltip.behaviour2",
                 "_Fills_ your _held fluid container_ from the _tank_ first. If it cannot be filled, contained fluid is _deposited_ into the _tank_ instead.");
 
+        lang.put("recipe." + MOD_ID + ".automated_coloring", "Automated Coloring");
         lang.put("recipe." + MOD_ID + ".fan_coloring", "Bulk Coloring");
         lang.put("recipe." + MOD_ID + ".fan_coloring.fan", "Fan behind Liquid Dye");
         lang.put("recipe." + MOD_ID + ".fan_freezing", "Bulk Freezing");

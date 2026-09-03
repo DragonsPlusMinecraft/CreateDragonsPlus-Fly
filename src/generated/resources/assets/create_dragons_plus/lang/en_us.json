@@ -93,6 +93,7 @@
   "item.create_dragons_plus.white_dye_bucket": "White Dye Bucket",
   "item.create_dragons_plus.yellow_dye_bucket": "Yellow Dye Bucket",
   "itemGroup.create_dragons_plus.base": "Create: Dragons Plus",
+  "recipe.create_dragons_plus.automated_coloring": "Automated Coloring",
   "recipe.create_dragons_plus.fan_coloring": "Bulk Coloring",
   "recipe.create_dragons_plus.fan_coloring.fan": "Fan behind Liquid Dye",
   "recipe.create_dragons_plus.fan_ending": "Bulk Ending",

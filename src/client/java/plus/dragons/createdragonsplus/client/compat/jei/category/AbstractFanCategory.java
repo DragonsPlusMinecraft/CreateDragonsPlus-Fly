@@ -40,11 +40,15 @@ import org.joml.Matrix3x2f;
 
 abstract class AbstractFanCategory<R extends Recipe<?>> extends CreateCategory<RecipeHolder<R>> {
     private final Component title;
-    private final ItemStack catalystIcon;
+    private final IDrawable icon;
 
     protected AbstractFanCategory(String name, ItemStack catalystIcon) {
+        this(name, new TwoIconRenderer(AllItems.PROPELLER.getDefaultInstance(), catalystIcon));
+    }
+
+    protected AbstractFanCategory(String name, IDrawable icon) {
         this.title = Component.translatable("recipe.create_dragons_plus.fan_" + name);
-        this.catalystIcon = catalystIcon;
+        this.icon = icon;
     }
 
     @Override
@@ -54,7 +58,7 @@ abstract class AbstractFanCategory<R extends Recipe<?>> extends CreateCategory<R
 
     @Override
     public final IDrawable getIcon() {
-        return new TwoIconRenderer(AllItems.PROPELLER.getDefaultInstance(), catalystIcon);
+        return icon;
     }
 
     @Override
