@@ -32,7 +32,7 @@
       "plus.dragons.createdragonsplus.registry.CreateDragonsPlusCreatePlugin"
     ]
   },
-  "accessWidener": "create_dragons_plus.accesswidener",
+  "accessWidener": "create_dragons_plus.classtweaker",
   "mixins": [
     "create_dragons_plus.mixins.json",
     {

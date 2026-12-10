@@ -33,10 +33,12 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.freezing.FreezingRecipe;
 
+@Disabled("Disabled until https://github.com/ZurrTum/Create-Fly/commit/055b65a3fe523f4b543c52a7290618ce8853f82c synced")
 class FanRecipeCodecTest {
     private static RegistryOps<com.google.gson.JsonElement> registryOps;
 
@@ -44,7 +46,7 @@ class FanRecipeCodecTest {
     static void bootstrapRegistries() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (var item : List.of(Items.PACKED_ICE, Items.ICE, Items.LIME_WOOL, Items.WHITE_WOOL)) {
+        for (var item : List.of(Items.PACKED_ICE, Items.ICE, Items.WOOL.lime(), Items.WOOL.white())) {
             if (!item.builtInRegistryHolder().areComponentsBound()) {
                 item.builtInRegistryHolder().bindComponents(DataComponentMap.EMPTY);
             }
@@ -71,8 +73,8 @@ class FanRecipeCodecTest {
     @Test
     void coloringCodecPreservesJsonContract() {
         var expected = new ColoringRecipe(
-                List.of(new ProcessingOutput(Items.LIME_WOOL.getDefaultInstance())),
-                List.of(Ingredient.of(Items.WHITE_WOOL)),
+                List.of(new ProcessingOutput(Items.WOOL.lime().getDefaultInstance())),
+                List.of(Ingredient.of(Items.WOOL.white())),
                 Identifier.withDefaultNamespace("lime"),
                 ColoringRecipe.DEFAULT_DYE_FLUID_AMOUNT);
         var json = ColoringRecipe.Serializer.CODEC

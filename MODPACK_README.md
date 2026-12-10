@@ -4,10 +4,10 @@ This Create-Fly fork targets Minecraft 26.1.2 and currently ships the core Creat
 
 ## Required mods
 
-- Fabric Loader 0.19.3 or newer
-- Fabric API 0.155.2 for Minecraft 26.1.2 or newer
-- Create-Fly 6.0.9-4 (`>=6.0.9-4 <6.1.0`)
-- JEI 29.6.2.38 is optional but supported
+- Fabric Loader 0.20.1 or newer
+- Fabric API 0.161.1 for Minecraft 26.2 or newer
+- Create-Fly 6.0.9-3 (`>=6.0.9-4 <6.1.0`)
+- JEI 30.48.0.244 is optional but supported
 
 ## Configuration
 
