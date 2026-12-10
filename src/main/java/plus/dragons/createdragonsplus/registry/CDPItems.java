@@ -42,13 +42,13 @@ import plus.dragons.createdragonsplus.fluid.VaporizingBucketItem;
 
 public final class CDPItems {
     private static Item fluidHatch;
-    private static PackageItem rareBlazePackage;
-    private static PackageItem rareMarbleGatePackage;
+    private static Item rareBlazePackage;
+    private static Item rareMarbleGatePackage;
     private static SmithingTemplateItem blazeUpgradeSmithingTemplate;
     public static final CDPRegistryEntry<Item> FLUID_HATCH = new CDPRegistryEntry<>(CreateDragonsPlus.id("fluid_hatch"), () -> fluidHatch);
-    public static final CDPRegistryEntry<PackageItem> RARE_BLAZE_PACKAGE = new CDPRegistryEntry<>(
+    public static final CDPRegistryEntry<Item> RARE_BLAZE_PACKAGE = new CDPRegistryEntry<>(
             CreateDragonsPlus.id("rare_blaze_package"), () -> rareBlazePackage);
-    public static final CDPRegistryEntry<PackageItem> RARE_MARBLE_GATE_PACKAGE = new CDPRegistryEntry<>(
+    public static final CDPRegistryEntry<Item> RARE_MARBLE_GATE_PACKAGE = new CDPRegistryEntry<>(
             CreateDragonsPlus.id("rare_marble_gate_package"), () -> rareMarbleGatePackage);
     public static final CDPRegistryEntry<SmithingTemplateItem> BLAZE_UPGRADE_SMITHING_TEMPLATE = new CDPRegistryEntry<>(
             CreateDragonsPlus.id("blaze_upgrade_smithing_template"), () -> blazeUpgradeSmithingTemplate);

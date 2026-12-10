@@ -28,7 +28,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
@@ -81,7 +83,11 @@ public final class CDPBlocks {
         fluidHatch = register(
                 FLUID_HATCH_ID,
                 FluidHatchBlock::new,
-                BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)
+                BlockBehaviour.Properties.of()
+                        .requiresCorrectToolForDrops()
+                        .strength(3.0F, 6.0F)
+                        .instrument(NoteBlockInstrument.TRUMPET)
+                        .sound(SoundType.COPPER)
                         .mapColor(MapColor.COLOR_GRAY)
                         .noOcclusion());
     }

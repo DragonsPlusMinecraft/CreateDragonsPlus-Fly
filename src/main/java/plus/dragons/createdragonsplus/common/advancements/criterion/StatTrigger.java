@@ -20,76 +20,47 @@ package plus.dragons.createdragonsplus.common.advancements.criterion;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.CriterionTrigger;
+import java.util.stream.Collectors;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.level.storage.loot.ValidationContextSource;
+import org.jspecify.annotations.NonNull;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.util.CDPCodecs;
 
 /** Criterion trigger evaluated after a server player's statistic value changes. */
 public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance> {
-    private final Map<PlayerAdvancements, Map<Stat<?>, Set<Listener<Instance>>>> listeners = new IdentityHashMap<>();
-
     public void trigger(ServerPlayer player, Stat<?> stat, int value) {
-        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(player.getAdvancements());
-        if (byStat == null) {
+        final PlayerAdvancements advancements = player.getAdvancements();
+        Map<PlayerAdvancements.TriggerInstanceKey, Instance> listeners = advancements.getTriggerMapForType(this);
+        if (listeners == null) {
             return;
         }
-        Set<Listener<Instance>> active = byStat.get(stat);
-        if (active == null) {
-            return;
-        }
-        for (Listener<Instance> listener : Set.copyOf(active)) {
-            if (listener.trigger().bounds().matches(value)) {
-                listener.run(player.getAdvancements());
-            }
-        }
-    }
-
-    @Override
-    public void addPlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
-        listeners.computeIfAbsent(advancements, ignored -> new HashMap<>())
-                .computeIfAbsent(listener.trigger().stat(), ignored -> new LinkedHashSet<>())
-                .add(listener);
-    }
-
-    @Override
-    public void removePlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
-        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(advancements);
-        if (byStat == null) {
-            return;
-        }
-        Set<Listener<Instance>> active = byStat.get(listener.trigger().stat());
-        if (active != null) {
-            active.remove(listener);
-            if (active.isEmpty()) {
-                byStat.remove(listener.trigger().stat());
-            }
-        }
+        final Set<Map.Entry<PlayerAdvancements.TriggerInstanceKey, Instance>> byStat = listeners.entrySet().stream()
+                .filter(entry -> entry.getValue().stat().equals(stat))
+                .collect(Collectors.toUnmodifiableSet());
         if (byStat.isEmpty()) {
-            listeners.remove(advancements);
+            return;
+        }
+        for (Map.Entry<PlayerAdvancements.TriggerInstanceKey, Instance> entry : byStat) {
+            if (entry.getValue().bounds().matches(value)) {
+                PlayerAdvancements.TriggerInstanceKey criterion = entry.getKey();
+                advancements.award(criterion.advancement(), criterion.criterion());
+            }
         }
     }
 
     @Override
-    public void removePlayerListeners(PlayerAdvancements advancements) {
-        listeners.remove(advancements);
-    }
-
-    @Override
-    public Codec<Instance> codec() {
+    public @NonNull Codec<Instance> codec() {
         return Instance.CODEC;
     }
 
@@ -108,6 +79,6 @@ public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance>
         }
 
         @Override
-        public void validate(ValidationContextSource context) {}
+        public void validate(@NonNull ValidationContextSource context) {}
     }
 }

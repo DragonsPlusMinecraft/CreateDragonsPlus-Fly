@@ -22,12 +22,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.stats.Stats;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+@Disabled("Disabled until https://github.com/ZurrTum/Create-Fly/commit/055b65a3fe523f4b543c52a7290618ce8853f82c synced")
 class StatTriggerCodecTest {
     @BeforeAll
     static void bootstrapMinecraft() {

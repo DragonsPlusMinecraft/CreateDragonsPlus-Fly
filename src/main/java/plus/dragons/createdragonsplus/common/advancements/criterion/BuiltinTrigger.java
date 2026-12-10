@@ -20,54 +20,34 @@ package plus.dragons.createdragonsplus.common.advancements.criterion;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
-import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.ValidationContextSource;
+import org.jspecify.annotations.NonNull;
 
 /** A small trigger that can be awarded directly by library consumers. */
 public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, CriterionTriggerInstance {
-    private final Map<PlayerAdvancements, Set<Listener<BuiltinTrigger>>> listeners = new IdentityHashMap<>();
     private final Codec<BuiltinTrigger> codec = MapCodec.unitCodec(this);
 
     public void trigger(ServerPlayer player) {
-        Set<Listener<BuiltinTrigger>> active = listeners.get(player.getAdvancements());
-        if (active != null) {
-            Set.copyOf(active).forEach(listener -> listener.run(player.getAdvancements()));
-        }
-    }
-
-    @Override
-    public final void addPlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
-        listeners.computeIfAbsent(advancements, ignored -> new LinkedHashSet<>()).add(listener);
-    }
-
-    @Override
-    public final void removePlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
-        Set<Listener<BuiltinTrigger>> active = listeners.get(advancements);
-        if (active != null) {
-            active.remove(listener);
-            if (active.isEmpty()) {
-                listeners.remove(advancements);
+        final PlayerAdvancements advancements = player.getAdvancements();
+        Map<PlayerAdvancements.TriggerInstanceKey, BuiltinTrigger> listeners = advancements.getTriggerMapForType(this);
+        if (listeners != null) {
+            for (Map.Entry<PlayerAdvancements.TriggerInstanceKey, BuiltinTrigger> entry : listeners.entrySet()) {
+                PlayerAdvancements.TriggerInstanceKey criterion = entry.getKey();
+                advancements.award(criterion.advancement(), criterion.criterion());
             }
         }
     }
 
     @Override
-    public final void removePlayerListeners(PlayerAdvancements advancements) {
-        listeners.remove(advancements);
-    }
-
-    @Override
-    public Codec<BuiltinTrigger> codec() {
+    public @NonNull Codec<BuiltinTrigger> codec() {
         return codec;
     }
 
     @Override
-    public void validate(ValidationContextSource context) {}
+    public void validate(@NonNull ValidationContextSource context) {}
 }

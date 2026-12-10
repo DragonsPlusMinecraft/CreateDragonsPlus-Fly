@@ -40,7 +40,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.feline.Cat;
@@ -210,7 +210,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
         if (entity instanceof LivingEntity living && advanceColoringProgress(living)) {
             applyColoringImmediately(living, level);
         }
-        if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM || entity.getType() == EntityType.BLAZE) {
+        if (entity instanceof EnderMan || entity.getType() == EntityTypes.SNOW_GOLEM || entity.getType() == EntityTypes.BLAZE) {
             entity.hurtServer((ServerLevel) level, entity.damageSources().drown(), 2);
         }
         if (entity.isOnFire()) {
