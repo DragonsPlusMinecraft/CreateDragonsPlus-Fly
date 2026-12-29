@@ -19,7 +19,6 @@
 package plus.dragons.createdragonsplus.mixin.create;
 
 import com.zurrtum.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
-import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinOperatingBlockEntity;
 import com.zurrtum.create.foundation.fluid.FluidIngredient;
@@ -43,10 +42,6 @@ import plus.dragons.createdragonsplus.util.ItemStackKey;
 
 @Mixin(BasinOperatingBlockEntity.class)
 public abstract class BasinOperatingBlockEntityMixin {
-    // Create Fly stores the nine output slots immediately after the nine inputs.
-    @Unique
-    private static final int CDP_INPUT_SLOTS = 9;
-
     @Shadow
     protected Recipe<?> currentRecipe;
 
@@ -78,7 +73,7 @@ public abstract class BasinOperatingBlockEntityMixin {
                 continue;
             }
             var seen = new HashSet<ItemStackKey>();
-            for (int slot = 0; slot < CDP_INPUT_SLOTS; slot++) {
+            for (int slot = 0; slot < DyeFluidMixingRecipes.INPUT_SLOTS; slot++) {
                 ItemStack input = basin.itemCapability.getItem(slot);
                 if (input.isEmpty() || !seen.add(ItemStackKey.of(input))) {
                     continue;
@@ -102,41 +97,13 @@ public abstract class BasinOperatingBlockEntityMixin {
 
     @Unique
     private static boolean createDragonsPlus$hasDye(BasinBlockEntity basin, FluidIngredient dye) {
-        int remaining = dye.amount();
         for (var tank : basin.inputTank.getTanks()) {
             var fluid = tank.getFluid();
             if (!fluid.isEmpty() && dye.test(fluid)) {
-                remaining -= fluid.getAmount();
-                if (remaining <= 0) {
-                    return true;
-                }
+                return true;
             }
         }
         return false;
-    }
-
-    @Inject(method = "matchBasinRecipe", at = @At("HEAD"), cancellable = true)
-    private void createDragonsPlus$checkDyeInputs(Recipe<?> recipe, CallbackInfoReturnable<Boolean> callback) {
-        if (!(recipe instanceof MixingRecipe mixing) || !DyeFluidMixingRecipes.isDyeRecipe(mixing)) {
-            return;
-        }
-        var basin = getBasin().orElse(null);
-        if (basin == null || !createDragonsPlus$hasDye(basin, mixing.fluidIngredients().getFirst())) {
-            callback.setReturnValue(false);
-            return;
-        }
-        var ingredient = mixing.ingredients().getFirst();
-        int remaining = ingredient.getCount();
-        for (int slot = 0; slot < CDP_INPUT_SLOTS; slot++) {
-            var stack = basin.itemCapability.getItem(slot);
-            if (ingredient.test(stack)) {
-                remaining -= stack.getCount();
-                if (remaining <= 0) {
-                    return;
-                }
-            }
-        }
-        callback.setReturnValue(false);
     }
 
     @Inject(method = "applyBasinRecipe", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/processing/basin/BasinOperatingBlockEntity;continueWithPreviousRecipe()Z"))
