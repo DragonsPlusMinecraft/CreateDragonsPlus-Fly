@@ -18,13 +18,17 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.sanding;
 
+import com.zurrtum.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
 import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
 import java.util.List;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import plus.dragons.createdragonsplus.common.kinetics.fan.SimpleFanRecipeSerializer;
+import plus.dragons.createdragonsplus.data.recipe.ProcessingRecipeBuilder;
 import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
 public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ingredients)
@@ -50,6 +54,17 @@ public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ing
     @Override
     public RecipeType<SandingRecipe> getType() {
         return CDPRecipes.SANDING.getType();
+    }
+
+    public static RecipeHolder<SandingRecipe> convertSandPaperPolishing(RecipeHolder<SandPaperPolishingRecipe> original) {
+        return builder(original.id().identifier().withSuffix("_as_sanding"))
+                .require(original.value().ingredient())
+                .output(new ProcessingOutput(original.value().result()))
+                .build();
+    }
+
+    public static ProcessingRecipeBuilder.Fan<SandingRecipe> builder(Identifier id) {
+        return new ProcessingRecipeBuilder.Fan<>("sanding", id, SandingRecipe::new);
     }
 
     public static final class Serializer extends SimpleFanRecipeSerializer<SandingRecipe> {

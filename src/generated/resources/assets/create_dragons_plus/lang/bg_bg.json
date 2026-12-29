@@ -52,6 +52,10 @@
   "create_dragons_plus.ponder.dye_fluids.text_2": "Heated mixing can recover the dye item from the fluid",
   "create_dragons_plus.ponder.dye_fluids.text_3": "Items and living entities touching Liquid Dye are colored",
   "create_dragons_plus.ponder.dye_fluids.text_4": "When Liquid Dye meets lava, it forms matching concrete",
+  "create_dragons_plus.ponder.group.no_scene": "No Ponder scene for this entry",
+  "create_dragons_plus.ponder.group.open": "Left-click to ponder this entry",
+  "create_dragons_plus.ponder.group.position": "%s / %s",
+  "create_dragons_plus.ponder.group.scroll": "Scroll to select an entry",
   "fluid.create_dragons_plus.black_dye": "Черна боя",
   "fluid.create_dragons_plus.blue_dye": "Синя боя",
   "fluid.create_dragons_plus.brown_dye": "Кафява боя",
@@ -103,5 +107,9 @@
   "recipe.create_dragons_plus.fan_freezing.fan": "Вентилатор зад пухкав сняг",
   "recipe.create_dragons_plus.fan_sanding": "Масово шлайфане",
   "recipe.create_dragons_plus.fan_sanding.fan": "Вентилатор зад подвижни пясъци",
+  "recipe.create_dragons_plus.freeze_condition.frozen": "Frozen",
+  "recipe.create_dragons_plus.freeze_condition.passive": "Passive Cooling",
+  "recipe.create_dragons_plus.freeze_condition.superfrozen": "Superfrozen",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from Automatic Deployer Waxing",
   "upgrade.create_dragons_plus.blaze_upgrade": "Подобрение за Пламък"
 }

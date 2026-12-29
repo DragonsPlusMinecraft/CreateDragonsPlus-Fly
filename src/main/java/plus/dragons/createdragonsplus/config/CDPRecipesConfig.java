@@ -21,6 +21,7 @@ package plus.dragons.createdragonsplus.config;
 import com.zurrtum.create.catnip.config.ConfigBase;
 
 public final class CDPRecipesConfig extends ConfigBase {
+    public final ConfigBool enableAutomatedColoring = b(true, "enableAutomatedColoring", "Enable automatic Mechanical Mixer dye-fluid recipes and their JEI category");
     public final ConfigBool enableBulkColoring = b(true, "enableBulkColoring", "Enable Bulk Coloring");
     public final ConfigBool enableBulkFreezing = b(true, "enableBulkFreezing", "Enable Bulk Freezing");
     public final ConfigBool enableBulkSanding = b(true, "enableBulkSanding", "Enable Bulk Sanding");

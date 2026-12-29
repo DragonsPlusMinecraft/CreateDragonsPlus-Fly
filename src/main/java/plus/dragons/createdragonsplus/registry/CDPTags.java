@@ -27,6 +27,7 @@ import plus.dragons.createdragonsplus.CreateDragonsPlus;
 
 public final class CDPTags {
     public static final TagKey<Block> PASSIVE_BLOCK_FREEZERS = block("passive_block_freezers");
+    public static final TagKey<Block> NOT_APPLICABLE_WAXING = block("not_applicable_for_waxing");
     public static final TagKey<Block> NOT_APPLICABLE_POLISHING = block("not_applicable_for_polishing");
     public static final TagKey<Block> FAN_SANDING_CATALYSTS = block("fan_processing_catalysts/sanding");
     public static final TagKey<Block> FAN_ENDING_CATALYSTS = block("fan_processing_catalysts/ending");

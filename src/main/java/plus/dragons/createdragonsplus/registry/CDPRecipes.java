@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.registry;
 
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +33,7 @@ import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecip
 import plus.dragons.createdragonsplus.common.kinetics.fan.ending.EndingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.freezing.FreezingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingRecipe;
+import plus.dragons.createdragonsplus.common.recipe.ExactStackIngredient;
 
 public final class CDPRecipes {
     private static RecipeType<ColoringRecipe> coloringType;
@@ -58,6 +60,7 @@ public final class CDPRecipes {
             return;
         }
         registered = true;
+        CustomIngredientSerializer.register(ExactStackIngredient.SERIALIZER);
         coloringType = registerType(COLORING.getId());
         freezingType = registerType(FREEZING.getId());
         sandingType = registerType(SANDING.getId());

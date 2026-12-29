@@ -21,7 +21,6 @@ package plus.dragons.createdragonsplus.client.compat.jei.category;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.compat.jei.renderer.TwoIconRenderer;
 import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
-import java.util.Map;
 import java.util.Optional;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -31,6 +30,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.DyeFluidMixingRecipes;
 import plus.dragons.createdragonsplus.fluid.dye.DyeVariantRegistry;
 import plus.dragons.createdragonsplus.registry.CDPFluids;
 
@@ -40,14 +40,7 @@ final class DyeFluidCategoryHelper {
     private DyeFluidCategoryHelper() {}
 
     static Optional<Identifier> findColor(MixingRecipe recipe) {
-        if (recipe.fluidIngredients().size() != 1) {
-            return Optional.empty();
-        }
-        var matchingFluids = recipe.fluidIngredients().getFirst().getMatchingFluids();
-        return CDPFluids.DYES_BY_VARIANT.entrySet().stream()
-                .filter(entry -> matchingFluids.contains(entry.getValue().getSource()))
-                .map(Map.Entry::getKey)
-                .findFirst();
+        return DyeFluidMixingRecipes.getJeiRecipeColor(recipe);
     }
 
     static void addDyeItemLookupAlias(IRecipeLayoutBuilder builder, Identifier color) {

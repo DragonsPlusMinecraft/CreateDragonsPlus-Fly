@@ -98,8 +98,11 @@ dependencies {
     modClientCompileOnly "maven.modrinth:jei:${jei_version}"
     modClientRuntimeOnly "maven.modrinth:jei:${jei_version}"
 
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -137,6 +140,7 @@ tasks.named('jar', Jar).configure {
     from 'LICENSING.txt'
     from 'LICENSE.txt'
     from 'LICENSE-CREATE.txt'
+    from 'LICENSE-PONDER.txt'
     exclude '.cache'
 }
 

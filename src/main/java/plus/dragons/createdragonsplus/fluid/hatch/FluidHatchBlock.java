@@ -19,9 +19,13 @@
 package plus.dragons.createdragonsplus.fluid.hatch;
 
 import com.mojang.serialization.MapCodec;
+import com.zurrtum.create.AllItemTags;
 import com.zurrtum.create.AllShapes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlock;
 import com.zurrtum.create.api.entity.FakePlayerHandler;
+import com.zurrtum.create.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.fluids.spout.FillingBySpout;
 import com.zurrtum.create.content.fluids.transfer.GenericItemEmptying;
@@ -57,6 +61,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -65,26 +72,70 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import plus.dragons.createdragonsplus.registry.CDPBlockEntities;
 
 public final class FluidHatchBlock extends HorizontalDirectionalBlock
-        implements IBE<FluidHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock {
+        implements IBE<FluidHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock, TransformableBlock {
     public static final MapCodec<FluidHatchBlock> CODEC = simpleCodec(FluidHatchBlock::new);
+
+    public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
+    private static final VoxelShaper SHAPES = VoxelShaper.forDirectional(AllShapes.ITEM_HATCH.get(Direction.SOUTH), Direction.SOUTH);
+    private static final VoxelShaper FLOOR = VoxelShaper.forHorizontal(SHAPES.get(Direction.UP), Direction.NORTH);
+    private static final VoxelShaper CEILING = VoxelShaper.forHorizontal(SHAPES.get(Direction.DOWN), Direction.NORTH);
 
     public FluidHatchBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
+        registerDefaultState(defaultBlockState().setValue(FACE, AttachFace.WALL).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(FACING, WATERLOGGED));
+        super.createBlockStateDefinition(builder.add(FACE, FACING, WATERLOGGED));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
-        if (state == null || context.getClickedFace().getAxis().isVertical()) {
+        if (state == null) {
             return null;
         }
-        return withWater(state.setValue(FACING, context.getClickedFace().getOpposite()), context);
+        return withWater(orient(state, context.getClickedFace().getOpposite(), context.getHorizontalDirection()), context);
+    }
+
+    private static BlockState orient(BlockState state, Direction target, Direction facing) {
+        return switch (target) {
+            case DOWN -> state.setValue(FACE, AttachFace.FLOOR).setValue(FACING, facing);
+            case UP -> state.setValue(FACE, AttachFace.CEILING).setValue(FACING, facing);
+            default -> state.setValue(FACE, AttachFace.WALL).setValue(FACING, target);
+        };
+    }
+
+    public static Direction targetDirection(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> Direction.DOWN;
+            case CEILING -> Direction.UP;
+            case WALL -> state.getValue(FACING);
+        };
+    }
+
+    public static Direction topDirection(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> state.getValue(FACING);
+            case CEILING -> state.getValue(FACING).getOpposite();
+            case WALL -> Direction.UP;
+        };
+    }
+
+    public static int modelRotationX(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> 90;
+            case CEILING -> 270;
+            case WALL -> 0;
+        };
+    }
+
+    @Override
+    public BlockState transform(BlockState state, StructureTransform transform) {
+        var target = transform.rotateFacing(transform.mirrorFacing(targetDirection(state)));
+        var top = transform.rotateFacing(transform.mirrorFacing(topDirection(state)));
+        return orient(state, target, target == Direction.UP ? top.getOpposite() : top);
     }
 
     @Override
@@ -115,6 +166,9 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
             Player player,
             InteractionHand hand,
             BlockHitResult hitResult) {
+        if (stack.is(AllItemTags.TOOLS_WRENCH)) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -122,7 +176,7 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
             return InteractionResult.SUCCESS;
         }
 
-        Direction facing = state.getValue(FACING);
+        Direction facing = targetDirection(state);
         BlockPos targetPos = pos.relative(facing);
         BlockState targetState = level.getBlockState(targetPos);
         BlockEntity targetBlockEntity = level.getBlockEntity(targetPos);
@@ -293,7 +347,12 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AllShapes.ITEM_HATCH.get(state.getValue(FACING).getOpposite());
+        var facing = state.getValue(FACING);
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> FLOOR.get(facing);
+            case CEILING -> CEILING.get(facing);
+            case WALL -> AllShapes.ITEM_HATCH.get(facing.getOpposite());
+        };
     }
 
     @Override

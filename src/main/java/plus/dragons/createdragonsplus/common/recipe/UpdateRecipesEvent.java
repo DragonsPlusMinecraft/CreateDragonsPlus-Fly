@@ -18,6 +18,7 @@
 
 package plus.dragons.createdragonsplus.common.recipe;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeType;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.mixin.minecraft.RecipeManagerAccessor;
 
@@ -62,6 +64,11 @@ public final class UpdateRecipesEvent {
 
     public Optional<RecipeHolder<?>> getRecipe(Identifier id) {
         return getRecipe(ResourceKey.create(Registries.RECIPE, id));
+    }
+
+    /** Includes changes made by earlier listeners during this reload. */
+    public Collection<RecipeHolder<?>> getRecipes(RecipeType<?> type) {
+        return recipes.values().stream().filter(holder -> holder.value().getType() == type).toList();
     }
 
     public void addRecipe(RecipeHolder<?> recipe) {

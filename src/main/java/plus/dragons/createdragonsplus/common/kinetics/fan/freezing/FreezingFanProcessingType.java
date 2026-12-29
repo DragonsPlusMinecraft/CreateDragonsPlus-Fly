@@ -31,15 +31,16 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import plus.dragons.createdragonsplus.common.processing.freeze.BlockFreezer;
+import plus.dragons.createdragonsplus.common.processing.freeze.FreezeCondition;
 import plus.dragons.createdragonsplus.common.recipe.CDPRecipeAccess;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 import plus.dragons.createdragonsplus.registry.CDPRecipes;
-import plus.dragons.createdragonsplus.registry.CDPTags;
 
 public final class FreezingFanProcessingType implements FanProcessingType {
     @Override
     public boolean isValidAt(Level level, BlockPos pos) {
-        return CDPConfig.recipes().enableBulkFreezing.get() && level.getBlockState(pos).is(CDPTags.PASSIVE_BLOCK_FREEZERS);
+        return CDPConfig.recipes().enableBulkFreezing.get() && FreezeCondition.PASSIVE.testFreezer(BlockFreezer.findFreeze(level, pos, level.getBlockState(pos)));
     }
 
     @Override
@@ -79,7 +80,7 @@ public final class FreezingFanProcessingType implements FanProcessingType {
 
     @Override
     public void morphAirFlow(AirFlowParticleAccess particleAccess, RandomSource random) {
-        particleAccess.setColor(Color.mixColors(0xFFFFFF, 0x8ADCE8, random.nextFloat()));
+        particleAccess.setColor(Color.mixColors(FreezeCondition.PASSIVE.getColor(), FreezeCondition.FROZEN.getColor(), random.nextFloat()));
         particleAccess.setAlpha(1f);
         if (random.nextInt(32) == 0) {
             particleAccess.spawnExtraParticle(ParticleTypes.SNOWFLAKE, 1 / 8f);

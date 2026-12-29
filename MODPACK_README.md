@@ -41,7 +41,8 @@ The common configuration controls feature availability, the server configuration
 - `create_dragons_plus:passive_block_freezers` contains Bulk Freezing catalysts.
 - `create_dragons_plus:fan_processing_catalysts/sanding` contains Bulk Sanding catalysts and keeps the soft `c:quicksands` compatibility tag.
 - `create_dragons_plus:fan_processing_catalysts/ending` contains Bulk Ending catalysts.
-- `create_dragons_plus:not_applicable_for_polishing` excludes blocks from generated polishing recipes.
+- `create_dragons_plus:not_applicable_for_polishing` excludes blocks from automatic polished-block matching.
+- `create_dragons_plus:not_applicable_for_waxing` excludes blocks from generated Deployer waxing recipes.
 
 ## Bulk Coloring catalyst data
 
@@ -71,14 +72,24 @@ Higher-priority packs override lower-priority selectors. Invalid selectors, miss
 - `create_dragons_plus:sanding` provides Bulk Sanding.
 - `create_dragons_plus:ending` provides Bulk Ending.
 
-Automatic Bulk Coloring detects supported vanilla dyeing recipes. Automatic Bulk Sanding rebuilds polishing, de-oxidizing, and wax-removal recipes after recipe reload. Dragon heads only activate Bulk Ending when they face the incoming air current.
+In `server.json`, `recipes.enableBulkColoring` controls the fan and `recipes.enableAutomatedColoring` controls the Mechanical Mixer. Their JEI categories follow the same settings. Explicit coloring recipes take priority and use their own `dye_fluid_amount` in Fabric units.
 
-With JEI installed, dye-fluid mixer recipes appear in a dedicated Automated Coloring category. Looking up a dye item, or any equivalent item in its dye tag, shows both Automated Coloring and Bulk Coloring recipes.
+A bucket holds 81,000 Fabric units. The mixer uses the following amounts for automatic dyeing.
 
-Fabric/Create-Fly fluid amounts use 81,000 units per bucket. A quarter bucket is 20,250 units, and automatic dye-fluid coloring consumes 2,532 units per item.
+| Crafting input per dye | Items processed | Dye fluid |
+| --- | ---: | ---: |
+| 1 item | 1 | 20,250 units (250 mB) |
+| 8 items | 4 identical items | 10,125 units (125 mB) |
+| 8 items | 1 when a batch cannot run | 2,592 units (32 mB) |
+
+Items in a batch must have matching components. The mixer skips unchanged outputs.
+
+Recipe generation runs on data pack reload. In `common.json` under `features.recipe`, `recipe/deploying/waxing` fills missing waxing recipes by default. The Deployer keeps the Honeycomb Block. Enable `recipe/splashing/oxidation` to advance unwaxed blocks by one stage per wash. Sandpaper removes wax or reverses one oxidation stage per pass. Existing recipes keep priority.
+
+Dragon heads only activate Bulk Ending when they face the incoming air current.
 
 ## Fluids and Fluid Hatch
 
 Dye fluids and Liquid Dragon's Breath support buckets, cauldrons, open pipes, entity/item contact behavior, and environment-specific vaporization. Dragon's Breath also supports dripstone cauldron filling when enabled.
 
-Fluid Hatch proxies Fabric `FluidStorage.SIDED` from its exposed side to the adjacent target. It supports Fabric fluid containers and Create-Fly's generic emptying/filling recipes, and its filter accepts fluid filters.
+Fluid Hatches attach to sides, floors and ceilings. A wrench rotates a vertical hatch without changing its target. Each hatch proxies Fabric `FluidStorage.SIDED` from its exposed side to the adjacent target. It supports Fabric fluid containers and Create-Fly's generic emptying/filling recipes, and its filter accepts fluid filters.

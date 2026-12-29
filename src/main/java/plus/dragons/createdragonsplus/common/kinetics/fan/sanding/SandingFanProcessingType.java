@@ -143,7 +143,7 @@ public final class SandingFanProcessingType
             this.color = color;
         }
 
-        private void playSound(Level level, Vec3 pos) {
+        public void playSound(Level level, Vec3 pos) {
             if (level.getGameTime() % 7 == 0) {
                 if (playedSoundPositions.add(BlockPos.containing(pos))) {
                     AllSoundEvents.SANDING_SHORT.playAt(

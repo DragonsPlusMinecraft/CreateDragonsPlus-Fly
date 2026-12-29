@@ -18,19 +18,15 @@
 
 package plus.dragons.createdragonsplus.data.recipe;
 
-import com.zurrtum.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
+import com.zurrtum.create.AllRecipeTypes;
+import java.util.HashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
-import plus.dragons.createdragonsplus.CreateDragonsPlus;
+import net.minecraft.world.level.block.state.BlockState;
 import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 import plus.dragons.createdragonsplus.registry.CDPTags;
@@ -49,35 +45,60 @@ public final class CDPRuntimeRecipes {
     }
 
     private static void update(UpdateRecipesEvent event) {
-        if (CDPConfig.features().generateSandPaperPolishingRecipeForPolishedBlocks.get()) {
+        var features = CDPConfig.features();
+        boolean polished = features.generateSandPaperPolishingRecipeForPolishedBlocks.get();
+        boolean deoxidize = features.generateSandPaperPolishingRecipeForOxidizedBlocks.get();
+        boolean unwax = features.generateSandPaperPolishingRecipeForWaxedBlocks.get();
+        boolean wax = features.generateDeployingRecipeForWaxing.get();
+        boolean oxidize = features.generateSplashingRecipeForOxidation.get();
+        var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
+        var waxing = new BlockConversions(AllRecipeTypes.DEPLOYING);
+        var washing = new BlockConversions(AllRecipeTypes.SPLASHING);
+        if (polished) {
             BuiltInRegistries.BLOCK.entrySet().stream()
                     .filter(entry -> entry.getKey().identifier().getPath().contains("polished_"))
                     .forEach(entry -> {
-                        Identifier polishedId = entry.getKey().identifier();
-                        Identifier baseId = polishedId.withPath(path -> path.replace("polished_", ""));
-                        var baseHolder = BuiltInRegistries.BLOCK.get(baseId);
-                        if (baseHolder.isEmpty() || baseHolder.get().is(CDPTags.NOT_APPLICABLE_POLISHING)) {
-                            return;
-                        }
-                        addPolishing(event, baseHolder.get().value(), entry.getValue());
+                        Identifier base = entry.getKey().identifier().withPath(path -> path.replace("polished_", ""));
+                        BuiltInRegistries.BLOCK.get(base)
+                                .filter(holder -> !holder.is(CDPTags.NOT_APPLICABLE_POLISHING))
+                                .ifPresent(holder -> polishing.add(holder.value(), entry.getValue()));
                     });
         }
-        if (CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get()) {
-            WeatheringCopper.PREVIOUS_BY_BLOCK.get().forEach((oxidized, previous) -> addPolishing(event, oxidized, previous));
+        if (deoxidize || unwax || wax || oxidize) {
+            // The forward maps include Fabric API registrations even when a mod has cached an older inverse.
+            var waxed = new HashMap<>(HoneycombItem.WAX_OFF_BY_BLOCK.get());
+            waxed.putAll(HoneycombItem.WAXABLES.get().inverse());
+            var oxidized = WeatheringCopper.NEXT_BY_BLOCK.get().inverse();
+            for (Block block : BuiltInRegistries.BLOCK) {
+                Block bare = waxed.get(block);
+                if (bare != null) {
+                    if (unwax) {
+                        polishing.add(block, bare);
+                    }
+                    continue;
+                }
+                BlockState state = block.defaultBlockState();
+                if (deoxidize) {
+                    var previous = WeatheringCopper.getPrevious(state).map(BlockState::getBlock).orElse(oxidized.get(block));
+                    polishing.add(block, previous);
+                }
+                if (wax && !state.is(CDPTags.NOT_APPLICABLE_WAXING)) {
+                    HoneycombItem.getWaxed(state).ifPresent(coated -> waxing.add(block, coated.getBlock()));
+                }
+                if (oxidize) {
+                    var next = WeatheringCopper.getNext(block);
+                    if (block instanceof WeatheringCopper copper) {
+                        next = copper.getNext(state).map(BlockState::getBlock).or(() -> WeatheringCopper.getNext(block));
+                    }
+                    next.filter(target -> !waxed.containsKey(target)).ifPresent(target -> washing.add(block, target));
+                }
+            }
         }
-        if (CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get()) {
-            HoneycombItem.WAX_OFF_BY_BLOCK.get().forEach((waxed, unwaxed) -> addPolishing(event, waxed, unwaxed));
-        }
-    }
-
-    private static void addPolishing(UpdateRecipesEvent event, Block input, Block output) {
-        if (input.asItem() == Items.AIR || output.asItem() == Items.AIR) {
-            return;
-        }
-        Identifier inputId = BuiltInRegistries.BLOCK.getKey(input);
-        Identifier id = CreateDragonsPlus.id(inputId.getNamespace() + "/" + inputId.getPath());
-        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
-        SandPaperPolishingRecipe recipe = new SandPaperPolishingRecipe(output.asItem().getDefaultInstance(), Ingredient.of(input.asItem()));
-        event.addRecipe(new RecipeHolder<>(key, recipe));
+        polishing.generate(event, (id, input, output) -> CreateRecipeBuilders.polishing(id)
+                .require(input).output(output).build());
+        waxing.generate(event, (id, input, output) -> CreateRecipeBuilders.deploying(id)
+                .require(input).require(Items.HONEYCOMB_BLOCK).toolNotConsumed().output(output).build());
+        washing.generate(event, (id, input, output) -> CreateRecipeBuilders.splashing(id)
+                .require(input).output(output).build());
     }
 }

@@ -28,11 +28,11 @@ public final class CDPPartialModels {
     private CDPPartialModels() {}
 
     public static void register() {
-        registerRarePackage(CreateDragonsPlus.id("rare_blaze_package"), 12, 10);
-        registerRarePackage(CreateDragonsPlus.id("rare_marble_gate_package"), 12, 10);
+        registerRarePackageModel(CreateDragonsPlus.id("rare_blaze_package"), 12, 10);
+        registerRarePackageModel(CreateDragonsPlus.id("rare_marble_gate_package"), 12, 10);
     }
 
-    private static void registerRarePackage(Identifier id, int width, int height) {
+    public static void registerRarePackageModel(Identifier id, int width, int height) {
         AllPartialModels.PACKAGES.put(id, PartialModel.of(id.withPrefix("item/")));
         AllPartialModels.PACKAGE_RIGGING.put(
                 id, PartialModel.of(Create.asResource("item/package/rigging_" + width + "x" + height)));

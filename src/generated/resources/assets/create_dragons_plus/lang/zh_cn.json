@@ -52,6 +52,10 @@
   "create_dragons_plus.ponder.dye_fluids.text_2": "加热混合液态染料可以重新得到染料物品",
   "create_dragons_plus.ponder.dye_fluids.text_3": "接触液态染料的物品和生物会被染色",
   "create_dragons_plus.ponder.dye_fluids.text_4": "液态染料遇到岩浆时会生成对应颜色的混凝土",
+  "create_dragons_plus.ponder.group.no_scene": "此条目没有思索场景",
+  "create_dragons_plus.ponder.group.open": "左键点击查看当前条目的思索",
+  "create_dragons_plus.ponder.group.position": "%s / %s",
+  "create_dragons_plus.ponder.group.scroll": "滚动滚轮切换条目",
   "fluid.create_dragons_plus.black_dye": "黑色染料",
   "fluid.create_dragons_plus.blue_dye": "蓝色染料",
   "fluid.create_dragons_plus.brown_dye": "棕色染料",
@@ -103,5 +107,9 @@
   "recipe.create_dragons_plus.fan_freezing.fan": "在细雪后放置鼓风机",
   "recipe.create_dragons_plus.fan_sanding": "批量喷砂",
   "recipe.create_dragons_plus.fan_sanding.fan": "在流沙后放置鼓风机",
+  "recipe.create_dragons_plus.freeze_condition.frozen": "冷冻",
+  "recipe.create_dragons_plus.freeze_condition.passive": "被动冷却",
+  "recipe.create_dragons_plus.freeze_condition.superfrozen": "超强冷冻",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "不适用于机械手自动上蜡",
   "upgrade.create_dragons_plus.blaze_upgrade": "烈焰人升级"
 }

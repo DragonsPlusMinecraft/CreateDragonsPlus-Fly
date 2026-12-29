@@ -96,12 +96,15 @@ public final class CDPCoreDataProvider implements DataProvider {
         JsonObject hatchVariants = new JsonObject();
         for (Map.Entry<String, Integer> facing : List.of(
                 Map.entry("north", 0), Map.entry("east", 90), Map.entry("south", 180), Map.entry("west", 270))) {
-            for (boolean waterlogged : List.of(false, true)) {
+            for (Map.Entry<String, Integer> face : List.of(Map.entry("wall", 0), Map.entry("floor", 90), Map.entry("ceiling", 270))) {
                 JsonObject model = object("model", MOD_ID + ":block/fluid_hatch");
+                if (face.getValue() != 0) {
+                    model.addProperty("x", face.getValue());
+                }
                 if (facing.getValue() != 0) {
                     model.addProperty("y", facing.getValue());
                 }
-                hatchVariants.add("facing=" + facing.getKey() + ",waterlogged=" + waterlogged, model);
+                hatchVariants.add("face=" + face.getKey() + ",facing=" + facing.getKey(), model);
             }
         }
         put("assets/" + MOD_ID + "/blockstates/fluid_hatch.json", object("variants", hatchVariants));
@@ -164,6 +167,10 @@ public final class CDPCoreDataProvider implements DataProvider {
     private void generateLanguage() {
         Map<String, String> lang = new TreeMap<>();
         lang.put("block." + MOD_ID + ".fluid_hatch", "Fluid Hatch");
+        lang.put("recipe." + MOD_ID + ".freeze_condition.passive", "Passive Cooling");
+        lang.put("recipe." + MOD_ID + ".freeze_condition.frozen", "Frozen");
+        lang.put("recipe." + MOD_ID + ".freeze_condition.superfrozen", "Superfrozen");
+        lang.put("tag.block." + MOD_ID + ".not_applicable_for_waxing", "Excluded from Automatic Deployer Waxing");
         lang.put("block." + MOD_ID + ".dragon_breath", "Dragon's Breath");
         lang.put("block." + MOD_ID + ".dragon_breath_cauldron", "Dragon's Breath Cauldron");
         lang.put("fluid." + MOD_ID + ".dragon_breath", "Dragon's Breath");
@@ -272,6 +279,10 @@ public final class CDPCoreDataProvider implements DataProvider {
     }
 
     private static void addPonderLanguage(Map<String, String> lang) {
+        lang.put(MOD_ID + ".ponder.group.position", "%s / %s");
+        lang.put(MOD_ID + ".ponder.group.scroll", "Scroll to select an entry");
+        lang.put(MOD_ID + ".ponder.group.open", "Left-click to ponder this entry");
+        lang.put(MOD_ID + ".ponder.group.no_scene", "No Ponder scene for this entry");
         lang.put(MOD_ID + ".ponder.bulk_coloring.header", "Bulk Coloring");
         lang.put(MOD_ID + ".ponder.bulk_coloring.text_1", "Air Flows passing through Liquid Dye create a Coloring Setup");
         lang.put(
@@ -404,6 +415,7 @@ public final class CDPCoreDataProvider implements DataProvider {
                 "minecraft:packed_ice",
                 "minecraft:blue_ice"));
         put(tag("create_dragons_plus", "block/not_applicable_for_polishing"), tagValues());
+        put(tag("create_dragons_plus", "block/not_applicable_for_waxing"), tagValues());
         put(tag("create_dragons_plus", "block/fan_processing_catalysts/ending"), tagValues());
         put(
                 tag("create_dragons_plus", "block/fan_processing_catalysts/sanding"),

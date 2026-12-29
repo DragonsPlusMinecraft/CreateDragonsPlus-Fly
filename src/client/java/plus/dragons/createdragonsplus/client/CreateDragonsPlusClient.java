@@ -20,7 +20,6 @@ package plus.dragons.createdragonsplus.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.AllItemTooltips;
-import com.zurrtum.create.client.content.logistics.itemHatch.HatchFilterSlot;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
@@ -29,6 +28,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworkin
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import plus.dragons.createdragonsplus.client.fluid.CDPFluidRenderers;
+import plus.dragons.createdragonsplus.client.fluid.FluidHatchFilterSlot;
 import plus.dragons.createdragonsplus.client.model.CDPPartialModels;
 import plus.dragons.createdragonsplus.client.ponder.CDPPonderPlugin;
 import plus.dragons.createdragonsplus.client.processing.blaze.BlazeClientHandler;
@@ -48,7 +48,7 @@ public final class CreateDragonsPlusClient implements ClientModInitializer {
         CDPFluidRenderers.register();
         BlockEntityBehaviour.addClient(
                 CDPBlockEntities.FLUID_HATCH.get(),
-                blockEntity -> new FilteringBehaviour<>(blockEntity, new HatchFilterSlot()));
+                blockEntity -> new FilteringBehaviour<>(blockEntity, new FluidHatchFilterSlot()));
         BlockEntityRenderers.register(
                 CDPBlockEntities.FLUID_HATCH.get(), SmartBlockEntityRenderer::new);
         PonderIndex.addPlugin(new CDPPonderPlugin());

@@ -21,10 +21,12 @@ package plus.dragons.createdragonsplus.common.kinetics.fan.ending;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
 import com.zurrtum.create.foundation.recipe.CreateSingleStackRollableRecipe;
 import java.util.List;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import plus.dragons.createdragonsplus.common.kinetics.fan.SimpleFanRecipeSerializer;
+import plus.dragons.createdragonsplus.data.recipe.ProcessingRecipeBuilder;
 import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
 public record EndingRecipe(List<ProcessingOutput> results, List<Ingredient> ingredients)
@@ -50,6 +52,10 @@ public record EndingRecipe(List<ProcessingOutput> results, List<Ingredient> ingr
     @Override
     public RecipeType<EndingRecipe> getType() {
         return CDPRecipes.ENDING.getType();
+    }
+
+    public static ProcessingRecipeBuilder.Fan<EndingRecipe> builder(Identifier id) {
+        return new ProcessingRecipeBuilder.Fan<>("ending", id, EndingRecipe::new);
     }
 
     public static final class Serializer extends SimpleFanRecipeSerializer<EndingRecipe> {
