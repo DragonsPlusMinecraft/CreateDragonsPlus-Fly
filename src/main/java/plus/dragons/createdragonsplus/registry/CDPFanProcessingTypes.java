@@ -22,6 +22,7 @@ import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
@@ -50,6 +51,11 @@ public final class CDPFanProcessingTypes {
             ColoringFanProcessingType type = register(variant.fanProcessingName(), new ColoringFanProcessingType(variant));
             COLORING.put(variant.id(), type);
         }
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+            if (!client) {
+                COLORING.values().forEach(ColoringFanProcessingType::recreateCache);
+            }
+        });
         FREEZING = register("freezing", new FreezingFanProcessingType());
         SANDING = register("sanding", new SandingFanProcessingType());
         ENDING = register("ending", new EndingFanProcessingType());

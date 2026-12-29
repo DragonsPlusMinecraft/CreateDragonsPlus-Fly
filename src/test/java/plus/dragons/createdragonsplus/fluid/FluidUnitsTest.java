@@ -28,7 +28,7 @@ class FluidUnitsTest {
     void usesFabricBucketScale() {
         assertEquals(81_000L, FluidUnits.BUCKET);
         assertEquals(20_250L, FluidUnits.QUARTER_BUCKET);
-        assertEquals(2_532L, FluidUnits.AUTOMATIC_COLORING);
+        assertEquals(2_592L, FluidUnits.AUTOMATIC_COLORING);
     }
 
     @Test

@@ -19,7 +19,9 @@
 package plus.dragons.createdragonsplus.client.compat.jei;
 
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.AllRecipeTypes;
 import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
+import java.util.ArrayList;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.types.IRecipeType;
@@ -37,6 +39,7 @@ import plus.dragons.createdragonsplus.client.compat.jei.category.FanEndingCatego
 import plus.dragons.createdragonsplus.client.compat.jei.category.FanFreezingCategory;
 import plus.dragons.createdragonsplus.client.compat.jei.category.FanSandingCategory;
 import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecipe;
+import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.DyeFluidMixingRecipes;
 import plus.dragons.createdragonsplus.common.kinetics.fan.ending.EndingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.freezing.FreezingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingRecipe;
@@ -62,7 +65,7 @@ public final class CreateDragonsPlusJeiPlugin implements IModPlugin {
         if (CDPConfig.recipes().enableBulkColoring.get()) {
             registration.addRecipeCategories(new FanColoringCategory());
         }
-        if (CDPConfig.features().dyeFluids.get()) {
+        if (DyeFluidMixingRecipes.isEnabled()) {
             registration.addRecipeCategories(new AutomatedColoringCategory());
         }
         if (CDPConfig.recipes().enableBulkFreezing.get()) {
@@ -80,7 +83,7 @@ public final class CreateDragonsPlusJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         var prepared = Internal.getClientSyncedRecipes();
         boolean bulkColoring = CDPConfig.recipes().enableBulkColoring.get();
-        boolean automatedColoring = CDPConfig.features().dyeFluids.get();
+        boolean automatedColoring = DyeFluidMixingRecipes.isEnabled();
         if (bulkColoring || automatedColoring) {
             var coloring = ColoringJeiRecipes.getAllRecipes();
             if (bulkColoring) {
@@ -94,7 +97,12 @@ public final class CreateDragonsPlusJeiPlugin implements IModPlugin {
             registration.addRecipes(FAN_FREEZING, prepared.byType(CDPRecipes.FREEZING.getType()).stream().toList());
         }
         if (CDPConfig.recipes().enableBulkSanding.get()) {
-            registration.addRecipes(FAN_SANDING, prepared.byType(CDPRecipes.SANDING.getType()).stream().toList());
+            var sanding = new ArrayList<>(prepared.byType(CDPRecipes.SANDING.getType()));
+            prepared.byType(AllRecipeTypes.SANDPAPER_POLISHING).stream()
+                    .filter(AllRecipeTypes.CAN_BE_AUTOMATED)
+                    .map(SandingRecipe::convertSandPaperPolishing)
+                    .forEach(sanding::add);
+            registration.addRecipes(FAN_SANDING, sanding);
         }
         if (CDPConfig.recipes().enableBulkEnding.get()) {
             registration.addRecipes(FAN_ENDING, prepared.byType(CDPRecipes.ENDING.getType()).stream().toList());
@@ -106,7 +114,7 @@ public final class CreateDragonsPlusJeiPlugin implements IModPlugin {
         if (CDPConfig.recipes().enableBulkColoring.get()) {
             registration.addCraftingStation(FAN_COLORING, AllItems.ENCASED_FAN);
         }
-        if (CDPConfig.features().dyeFluids.get()) {
+        if (DyeFluidMixingRecipes.isEnabled()) {
             registration.addCraftingStation(AUTOMATED_COLORING, AllItems.MECHANICAL_MIXER, AllItems.BASIN);
         }
         if (CDPConfig.recipes().enableBulkFreezing.get()) {

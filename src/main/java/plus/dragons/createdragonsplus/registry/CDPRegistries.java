@@ -18,6 +18,7 @@
 
 package plus.dragons.createdragonsplus.registry;
 
+import plus.dragons.createdragonsplus.common.registry.CDPBlockFreezers;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.data.condition.ConfigFeatureResourceCondition;
 import plus.dragons.createdragonsplus.data.map.CDPColoringCatalysts;
@@ -45,6 +46,7 @@ public final class CDPRegistries {
         plus.dragons.createdragonsplus.fluid.hatch.FluidHatchTransfer.register();
         CDPCreativeModeTabs.register();
         CDPRecipes.register();
+        CDPBlockFreezers.register();
         CDPFanProcessingTypes.register();
         CDPItemAttributes.register();
         CDPCriterions.register();

@@ -36,6 +36,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import plus.dragons.createdragonsplus.data.recipe.ProcessingRecipeBuilder;
 import plus.dragons.createdragonsplus.fluid.FluidUnits;
 import plus.dragons.createdragonsplus.registry.CDPRecipes;
 
@@ -57,6 +58,14 @@ public record ColoringRecipe(
         if (dyeFluidAmount <= 0 || dyeFluidAmount > MAX_DYE_FLUID_AMOUNT) {
             throw new IllegalArgumentException("Dye fluid amount must be in [1, " + MAX_DYE_FLUID_AMOUNT + "]");
         }
+    }
+
+    public Identifier getColor() {
+        return color;
+    }
+
+    public int getDyeFluidAmount() {
+        return dyeFluidAmount;
     }
 
     public Ingredient ingredient() {
@@ -87,6 +96,39 @@ public record ColoringRecipe(
     @Override
     public RecipeType<ColoringRecipe> getType() {
         return CDPRecipes.COLORING.getType();
+    }
+
+    public static Builder builder(Identifier id, Identifier color) {
+        return new Builder(id, color);
+    }
+
+    public static final class Builder extends ProcessingRecipeBuilder<ColoringRecipe, Builder> {
+        private final Identifier color;
+        private int amount = DEFAULT_DYE_FLUID_AMOUNT;
+
+        private Builder(Identifier id, Identifier color) {
+            super("coloring", id);
+            this.color = color;
+        }
+
+        public Builder dyeFluidAmount(int amount) {
+            if (amount <= 0 || amount > MAX_DYE_FLUID_AMOUNT) {
+                throw new IllegalArgumentException("Dye fluid amount must be in [1, " + MAX_DYE_FLUID_AMOUNT + "]");
+            }
+            this.amount = amount;
+            return this;
+        }
+
+        @Override
+        protected Builder builder() {
+            return this;
+        }
+
+        @Override
+        protected ColoringRecipe createRecipe() {
+            validate(!results.isEmpty() && results.size() <= 12, "requires 1 to 12 outputs");
+            return new ColoringRecipe(results, ingredients, color, amount);
+        }
     }
 
     public static final class Serializer {

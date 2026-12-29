@@ -35,9 +35,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.material.Fluid;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
+import plus.dragons.createdragonsplus.common.fluids.StandardDispenserBehaviour;
 import plus.dragons.createdragonsplus.fluid.VaporizingBucketItem;
 
 public final class CDPItems {
@@ -110,6 +112,7 @@ public final class CDPItems {
         Identifier fluidId = Identifier.fromNamespaceAndPath(
                 id.getNamespace(), id.getPath().substring(0, id.getPath().length() - "_bucket".length()));
         CDPFluids.internal(fluidId).bucket = bucket;
+        DispenserBlock.registerBehavior(bucket, StandardDispenserBehaviour.INSTANCE);
         return bucket;
     }
 

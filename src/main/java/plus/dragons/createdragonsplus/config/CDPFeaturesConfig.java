@@ -51,6 +51,11 @@ public final class CDPFeaturesConfig extends FeaturesConfig {
     public final ConfigFeature generateSandPaperPolishingRecipeForWaxedBlocks = feature(
             true, "recipe/sand_paper_polishing/waxed_blocks", "Generate polishing recipes for waxed blocks");
 
+    public final ConfigFeature generateDeployingRecipeForWaxing = feature(
+            true, "recipe/deploying/waxing", "Generate missing Deployer waxing recipes that keep the Honeycomb Block");
+    public final ConfigFeature generateSplashingRecipeForOxidation = feature(
+            false, "recipe/splashing/oxidation", "Advance unwaxed blocks by one oxidation stage per Bulk Washing pass");
+
     public CDPFeaturesConfig() {
         super(CreateDragonsPlus.ID);
     }

@@ -52,6 +52,10 @@
   "create_dragons_plus.ponder.dye_fluids.text_2": "Heated mixing can recover the dye item from the fluid",
   "create_dragons_plus.ponder.dye_fluids.text_3": "Items and living entities touching Liquid Dye are colored",
   "create_dragons_plus.ponder.dye_fluids.text_4": "When Liquid Dye meets lava, it forms matching concrete",
+  "create_dragons_plus.ponder.group.no_scene": "No Ponder scene for this entry",
+  "create_dragons_plus.ponder.group.open": "Left-click to ponder this entry",
+  "create_dragons_plus.ponder.group.position": "%s / %s",
+  "create_dragons_plus.ponder.group.scroll": "Scroll to select an entry",
   "fluid.create_dragons_plus.black_dye": "黒色の液体染料",
   "fluid.create_dragons_plus.blue_dye": "青色の液体染料",
   "fluid.create_dragons_plus.brown_dye": "茶色の液体染料",
@@ -103,5 +107,9 @@
   "recipe.create_dragons_plus.fan_freezing.fan": "粉雪の後ろのケース入りファン",
   "recipe.create_dragons_plus.fan_sanding": "一括サンディング加工",
   "recipe.create_dragons_plus.fan_sanding.fan": "流砂の後ろのケース入りファン",
+  "recipe.create_dragons_plus.freeze_condition.frozen": "Frozen",
+  "recipe.create_dragons_plus.freeze_condition.passive": "Passive Cooling",
+  "recipe.create_dragons_plus.freeze_condition.superfrozen": "Superfrozen",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from Automatic Deployer Waxing",
   "upgrade.create_dragons_plus.blaze_upgrade": "ブレイズアップグレード"
 }

@@ -21,7 +21,7 @@ package plus.dragons.createdragonsplus.fluid;
 public final class FluidUnits {
     public static final long BUCKET = 81_000L;
     public static final long QUARTER_BUCKET = BUCKET / 4L;
-    public static final long AUTOMATIC_COLORING = ceilDiv(QUARTER_BUCKET, 8L);
+    public static final long AUTOMATIC_COLORING = fromMilliBuckets(32);
 
     private FluidUnits() {}
 

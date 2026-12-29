@@ -75,16 +75,23 @@ public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecip
 
     @Override
     public final void accept(RecipeOutput output) {
+        build(output);
+    }
+
+    public void build(RecipeOutput output) {
         RecipeHolder<R> holder = build();
-        Identifier identifier = holder.id().identifier();
-        if (directory != null) {
-            identifier = identifier.withPrefix(directory + "/");
-        }
-        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, identifier);
+        export(output, outputId(holder.id().identifier()), holder.value(), buildAdvancement());
+    }
+
+    protected final void export(RecipeOutput output, Identifier identifier, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         if (!conditions.isEmpty()) {
-            FabricDataGenHelper.addConditions(holder.value(), conditions.toArray(ResourceCondition[]::new));
+            FabricDataGenHelper.addConditions(recipe, conditions.toArray(ResourceCondition[]::new));
         }
-        output.accept(key, holder.value(), buildAdvancement());
+        output.accept(ResourceKey.create(Registries.RECIPE, identifier), recipe, advancement);
+    }
+
+    protected final Identifier outputId(Identifier recipeId) {
+        return directory == null ? recipeId : recipeId.withPrefix(directory + "/");
     }
 
     public B withId(Identifier id) {

@@ -18,12 +18,11 @@
 
 package plus.dragons.createdragonsplus.common.kinetics.fan.coloring;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
-import com.zurrtum.create.content.processing.recipe.HeatCondition;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
-import com.zurrtum.create.content.processing.recipe.SizedIngredient;
-import com.zurrtum.create.foundation.fluid.FluidStackIngredient;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import com.zurrtum.create.foundation.recipe.RecipeApplier;
 import com.zurrtum.create.foundation.utility.BlockHelper;
@@ -33,11 +32,11 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -48,32 +47,40 @@ import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.common.recipe.CDPRecipeAccess;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 import plus.dragons.createdragonsplus.data.map.CDPColoringCatalysts;
 import plus.dragons.createdragonsplus.fluid.dye.DyeVariant;
 import plus.dragons.createdragonsplus.registry.CDPAttachments;
-import plus.dragons.createdragonsplus.registry.CDPFluids;
 import plus.dragons.createdragonsplus.registry.CDPRecipes;
 import plus.dragons.createdragonsplus.registry.CDPTags;
+import plus.dragons.createdragonsplus.util.ItemStackKey;
 
 public final class ColoringFanProcessingType implements FanProcessingType {
     private static final int CONTACT_COLORING_COOLDOWN = 10;
     private final DyeVariant variant;
+    private final Cache<ItemStackKey, Optional<AutomaticColoringResult>> craftingResultCache = CacheBuilder.newBuilder().maximumSize(2048).build();
 
     public ColoringFanProcessingType(DyeVariant variant) {
         this.variant = variant;
+    }
+
+    public void recreateCache() {
+        craftingResultCache.invalidateAll();
     }
 
     public DyeVariant variant() {
@@ -134,52 +141,103 @@ public final class ColoringFanProcessingType implements FanProcessingType {
         return Optional.of(BlockHelper.copyProperties(state, result.defaultBlockState()));
     }
 
+    public boolean canProcessBlock(Level level, BlockPos pos, BlockState state) {
+        var entity = level.getBlockEntity(pos);
+        return processBlockState(state, level).filter(result -> entity == null || entity.getType().isValid(result)).isPresent();
+    }
+
     public boolean processBlock(Level level, BlockPos pos, BlockState originalState) {
-        if (level.getBlockEntity(pos) != null || !level.getBlockState(pos).equals(originalState)) {
+        if (!level.getBlockState(pos).equals(originalState)) {
             return false;
         }
-        return processBlockState(originalState, level)
-                .map(result -> level.setBlockAndUpdate(pos, result))
-                .orElse(false);
+        var result = processBlockState(originalState, level);
+        if (result.isEmpty()) {
+            return false;
+        }
+        var original = level.getBlockEntity(pos);
+        if (original == null) {
+            return level.setBlockAndUpdate(pos, result.get());
+        }
+        if (!original.getType().isValid(result.get())) {
+            return false;
+        }
+        return replaceBlockEntity(level, pos, original, originalState, result.get());
+    }
+
+    private static boolean replaceBlockEntity(Level level, BlockPos pos, BlockEntity original, BlockState before, BlockState after) {
+        // Decode the replacement before touching the live inventory. Incompatible data must leave it intact.
+        BlockEntity replacement;
+        try {
+            replacement = original.getType().create(pos, after);
+            if (replacement == null || replacement.getType() != original.getType()) {
+                return false;
+            }
+            var problems = new ProblemReporter.Collector();
+            var data = original.saveWithoutMetadata(level.registryAccess());
+            replacement.loadWithComponents(TagValueInput.create(problems, level.registryAccess(), data));
+            if (!problems.isEmpty()) {
+                CreateDragonsPlus.LOGGER.error("Failed to transfer block data at {} while coloring: {}", pos, problems.getReport());
+                return false;
+            }
+        } catch (RuntimeException exception) {
+            CreateDragonsPlus.LOGGER.error("Failed to prepare colored block at {}", pos, exception);
+            return false;
+        }
+
+        int flags = Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+        level.removeBlockEntity(pos);
+        try {
+            if (!level.setBlock(pos, after, flags)) {
+                throw new IllegalStateException("Could not set the colored block state");
+            }
+            level.setBlockEntity(replacement);
+            replacement.setChanged();
+            level.sendBlockUpdated(pos, after, after, Block.UPDATE_CLIENTS);
+            return true;
+        } catch (RuntimeException exception) {
+            level.removeBlockEntity(pos);
+            if (!level.getBlockState(pos).equals(before)) {
+                level.setBlock(pos, before, flags);
+            }
+            original.clearRemoved();
+            level.setBlockEntity(original);
+            original.setChanged();
+            level.sendBlockUpdated(pos, before, before, Block.UPDATE_CLIENTS);
+            CreateDragonsPlus.LOGGER.error("Failed to color block at {}", pos, exception);
+            return false;
+        }
     }
 
     public Optional<MixingRecipe> createMixingRecipe(ItemStack input, Level level) {
-        if (input.isEmpty()) {
+        return DyeFluidMixingRecipes.create(variant, input, level);
+    }
+
+    public Optional<DyeFluidMixingResult> processForDyeFluidMixing(ItemStack stack, Level level) {
+        if (stack.isEmpty()) {
             return Optional.empty();
         }
-        ColoringRecipeInput recipeInput = new ColoringRecipeInput(variant.id(), input);
-        var explicit = CDPRecipeAccess.getFirst(level, CDPRecipes.COLORING.getType(), recipeInput);
-        List<ProcessingOutput> outputs;
-        Ingredient ingredient;
-        int fluidAmount;
+        ItemStack input = stack.copyWithCount(1);
+        var explicit = CDPRecipeAccess.getFirst(level, CDPRecipes.COLORING.getType(), new ColoringRecipeInput(variant.id(), input));
         if (explicit.isPresent()) {
             ColoringRecipe recipe = explicit.get().value();
-            outputs = recipe.results();
-            ingredient = recipe.ingredient();
-            fluidAmount = recipe.dyeFluidAmount();
-        } else {
-            Optional<ItemStack> automatic = findAutomaticColoringResult(input, level);
-            if (automatic.isEmpty()) {
+            if (recipe.results().isEmpty() || recipe.results().stream()
+                    .anyMatch(output -> ItemStack.isSameItemSameComponents(input, output.create()))) {
                 return Optional.empty();
             }
-            outputs = List.of(new ProcessingOutput(automatic.get()));
-            ingredient = Ingredient.of(input.getItem());
-            fluidAmount = ColoringRecipe.DEFAULT_DYE_FLUID_AMOUNT;
+            return Optional.of(new DyeFluidMixingResult(recipe.results(), recipe.dyeFluidAmount(), false));
         }
-        if (outputs.isEmpty() || outputs.size() > 4) {
-            return Optional.empty();
+        return findAutomaticColoring(input, level).map(result -> new DyeFluidMixingResult(
+                List.of(new ProcessingOutput(result.output())), DyeFluidMixingRecipes.automaticAmount(result.bulk()), result.bulk()));
+    }
+
+    public record DyeFluidMixingResult(List<ProcessingOutput> outputs, int dyeFluidAmount, boolean automaticBulk) {
+        public DyeFluidMixingResult(List<ProcessingOutput> outputs, int dyeFluidAmount) {
+            this(outputs, dyeFluidAmount, false);
         }
-        var fluid = CDPFluids.DYES_BY_VARIANT.get(variant.id());
-        if (fluid == null) {
-            return Optional.empty();
+
+        public DyeFluidMixingResult {
+            outputs = List.copyOf(outputs);
         }
-        return Optional.of(new MixingRecipe(
-                100,
-                outputs,
-                List.of(),
-                HeatCondition.NONE,
-                List.of(new FluidStackIngredient(fluid.getSource(), DataComponentPatch.EMPTY, fluidAmount)),
-                List.of(new SizedIngredient(ingredient, 1))));
     }
 
     @Override
@@ -207,8 +265,8 @@ public final class ColoringFanProcessingType implements FanProcessingType {
         if (level.isClientSide()) {
             return;
         }
-        if (entity instanceof LivingEntity living && advanceColoringProgress(living)) {
-            applyColoringImmediately(living, level);
+        if (entity instanceof LivingEntity living) {
+            applyColoring(living, level);
         }
         if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM || entity.getType() == EntityType.BLAZE) {
             entity.hurtServer((ServerLevel) level, entity.damageSources().drown(), 2);
@@ -222,6 +280,12 @@ public final class ColoringFanProcessingType implements FanProcessingType {
                     SoundSource.NEUTRAL,
                     0.7f,
                     1.6f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4f);
+        }
+    }
+
+    public void applyColoring(LivingEntity entity, Level level) {
+        if (!level.isClientSide() && advanceColoringProgress(entity)) {
+            applyColoringImmediately(entity, level);
         }
     }
 
@@ -292,6 +356,9 @@ public final class ColoringFanProcessingType implements FanProcessingType {
             if (entity instanceof Sheep sheep && sheep.getColor() != color) {
                 sheep.setColor(color);
                 changed = true;
+            } else if (entity instanceof Shulker shulker && shulker.getVariant().orElse(null) != color) {
+                shulker.setVariant(Optional.of(color));
+                changed = true;
             } else if (entity instanceof Cat cat && cat.getCollarColor() != color) {
                 cat.setCollarColor(color);
                 changed = true;
@@ -327,39 +394,60 @@ public final class ColoringFanProcessingType implements FanProcessingType {
     }
 
     private Optional<ItemStack> findAutomaticColoringResult(ItemStack stack, Level level) {
-        if (stack.is(CDPTags.NOT_APPLICABLE_COLORING)) {
+        return findAutomaticColoring(stack, level).map(AutomaticColoringResult::output);
+    }
+
+    private Optional<AutomaticColoringResult> findAutomaticColoring(ItemStack stack, Level level) {
+        if (stack.isEmpty() || stack.is(CDPTags.NOT_APPLICABLE_COLORING)) {
             return Optional.empty();
         }
+        if (level.isClientSide()) {
+            return probeCrafting(stack, level);
+        }
+        return craftingResultCache.asMap().computeIfAbsent(ItemStackKey.of(stack), key -> probeCrafting(stack, level))
+                .map(result -> new AutomaticColoringResult(result.output().copy(), result.bulk()));
+    }
+
+    private Optional<AutomaticColoringResult> probeCrafting(ItemStack stack, Level level) {
         ItemStack dye = variant.dyeItemStack();
         if (dye.isEmpty()) {
             return Optional.empty();
         }
-        CraftingInput oneInput = CraftingInput.of(2, 1, List.of(stack.copyWithCount(1), dye.copyWithCount(1)));
-        Optional<ItemStack> one = findCraftingResult(oneInput, dye, level, 1);
-        if (one.isPresent()) {
-            return one;
+        ItemStack source = stack.copyWithCount(1);
+        CraftingInput oneInput = CraftingInput.of(2, 1, List.of(source, dye));
+        var recipes = CDPRecipeAccess.getAll(level, net.minecraft.world.item.crafting.RecipeType.CRAFTING);
+        for (var holder : recipes) {
+            var result = checkCraftingResult(holder.value(), oneInput, source, dye, level, 1);
+            if (result.isPresent()) {
+                return Optional.of(new AutomaticColoringResult(result.get(), false));
+            }
         }
-        NonNullList<ItemStack> items = NonNullList.withSize(9, stack.copyWithCount(1));
-        items.set(4, dye.copyWithCount(1));
+        NonNullList<ItemStack> items = NonNullList.withSize(9, source);
+        items.set(4, dye);
         CraftingInput eightInput = CraftingInput.of(3, 3, items);
-        return findCraftingResult(eightInput, dye, level, 8).map(result -> result.copyWithCount(1));
+        for (var holder : recipes) {
+            var result = checkCraftingResult(holder.value(), eightInput, source, dye, level, 8);
+            if (result.isPresent()) {
+                return Optional.of(new AutomaticColoringResult(result.get().copyWithCount(1), true));
+            }
+        }
+        return Optional.empty();
     }
 
-    private static Optional<ItemStack> findCraftingResult(
-            CraftingInput input, ItemStack dye, Level level, int expectedCount) {
-        for (var holder : CDPRecipeAccess.getAll(level, net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
-            CraftingRecipe recipe = holder.value();
-            try {
-                if (!recipe.matches(input, level)) {
-                    continue;
-                }
+    private record AutomaticColoringResult(ItemStack output, boolean bulk) {}
+
+    public static Optional<ItemStack> checkCraftingResult(
+            CraftingRecipe recipe, CraftingInput input, ItemStack source, ItemStack dye, Level level, int expectedCount) {
+        try {
+            if (recipe.matches(input, level)) {
                 ItemStack result = recipe.assemble(input);
-                if (!result.isEmpty() && result.getCount() == expectedCount && !result.is(dye.getItem())) {
+                if (!result.isEmpty() && result.getCount() == expectedCount && !result.is(dye.getItem())
+                        && !ItemStack.isSameItemSameComponents(source, result)) {
                     return Optional.of(result);
                 }
-            } catch (RuntimeException exception) {
-                // Some modded crafting recipes cannot be safely probed with synthetic inputs.
             }
+        } catch (RuntimeException exception) {
+            CreateDragonsPlus.LOGGER.debug("Skipping crafting recipe {} during automatic coloring", recipe.getClass().getName(), exception);
         }
         return Optional.empty();
     }

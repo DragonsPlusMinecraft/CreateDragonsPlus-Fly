@@ -11,6 +11,7 @@
     "create.ContraptionMixin",
     "create.FluidFillingBehaviourMixin",
     "create.OpenEndedPipeMixin",
+    "create.OpenEndFluidHandlerMixin",
     "create.PotionRecipeMixin",
     "create.VanillaFluidTargetsMixin",
     "minecraft.BottleItemMixin",

@@ -29,7 +29,7 @@ public final class FluidHatchTransfer {
     public static void register() {
         FluidStorage.SIDED.registerForBlocks(
                 (level, pos, state, blockEntity, side) -> {
-                    Direction facing = state.getValue(FluidHatchBlock.FACING);
+                    Direction facing = FluidHatchBlock.targetDirection(state);
                     if (side != null && side != facing.getOpposite()) {
                         return null;
                     }

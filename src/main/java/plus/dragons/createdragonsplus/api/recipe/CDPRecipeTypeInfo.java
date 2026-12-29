@@ -18,36 +18,15 @@
 
 package plus.dragons.createdragonsplus.api.recipe;
 
-import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import plus.dragons.createdragonsplus.common.recipe.RecipeTypeInfo;
 
-public final class CDPRecipeTypeInfo<R extends Recipe<?>> {
-    private final Identifier id;
-    private final Supplier<? extends RecipeType<R>> type;
-    private final Supplier<? extends RecipeSerializer<R>> serializer;
-
-    public CDPRecipeTypeInfo(
-            Identifier id,
-            Supplier<? extends RecipeType<R>> type,
-            Supplier<? extends RecipeSerializer<R>> serializer) {
-        this.id = id;
-        this.type = type;
-        this.serializer = serializer;
-    }
-
-    public Identifier getId() {
-        return id;
-    }
-
-    public RecipeType<R> getType() {
-        return Objects.requireNonNull(type.get(), () -> "Recipe type is not registered yet: " + id);
-    }
-
-    public RecipeSerializer<R> getSerializer() {
-        return Objects.requireNonNull(serializer.get(), () -> "Recipe serializer is not registered yet: " + id);
+public final class CDPRecipeTypeInfo<R extends Recipe<?>> extends RecipeTypeInfo<R> {
+    public CDPRecipeTypeInfo(Identifier id, Supplier<? extends RecipeType<R>> type, Supplier<? extends RecipeSerializer<R>> serializer) {
+        super(id, type, serializer);
     }
 }
