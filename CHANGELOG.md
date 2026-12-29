@@ -1,28 +1,21 @@
 ## Create: Dragons Plus 1.11.10 — Minecraft 1.21.11
 
-### Added
+### Fixed
 
-* Fluid Hatches can mount above and below tanks. Wrench rotation keeps the filter aligned.
-* Ponder plugins can group related tag entries and cycle through their icons.
-* Deployers can wax additional blocks while keeping the Honeycomb Block. Bulk Washing can advance oxidation when enabled.
-* Added Fabric APIs for block freezers, advancements, configurable tanks, consuming open pipes, recipes, tags and registration.
+* Fixed a bug that let the Mechanical Mixer consume items or Dye Fluid from the Basin's outputs during Automated Coloring.
+* Automatic Bulk Coloring now skips items that already match the target color.
+* Fixed Sandpaper Polishing and Bulk Sanding for modded copper blocks. Each pass removes wax or reverses one stage of oxidation.
 
 ### Changed
 
-* Automated Coloring has its own switch. A Mechanical Mixer can process four identical items with 125 mB or one with 32 mB for eight-item dyeing recipes. One-to-one dyeing costs 250 mB. Explicit recipe amounts take priority.
-* Sandpaper removes one layer of wax or oxidation at a time. Generated conversions preserve existing recipes and skip customized inputs.
-* Coloring supports shulkers and preserves data when replacing compatible block entities.
+* For recipes that dye eight items with one dye, the Mechanical Mixer now uses 125 mB of Dye Fluid for four identical items or 32 mB for a single item. JEI shows both batch sizes.
+* Recipes that use one dye per item cost 250 mB. Custom coloring recipes keep their specified dye cost.
+* In `server.json`, `recipes.enableAutomatedColoring` now controls mixer coloring and its JEI category independently of `recipes.enableBulkColoring`.
 
-## Create: Dragons Plus 1.11.8 — Minecraft 1.21.11
+### Updated
 
-### Added
-
-* Added a dedicated Automated Coloring JEI category for Mechanical Mixer recipes that use dye fluids. Dye items and equivalent items in their dye tags can now find both Automated Coloring and Bulk Coloring recipes, with rotating dye-bucket icons for both categories.
-
-### Fixed
-
-* Fixed rare package models loading too late, which could crash the client when rare packages were placed.
-
-### Compatibility
-
-* Optional NeoForge integrations, including Ars Nouveau and Aether, remain unavailable in the Create-Fly build.
+* Fluid Hatches now attach to the top and bottom of tanks. Use a wrench to rotate the filter.
+* Dye Fluid can now recolor shulkers. Bulk Coloring preserves the contents of shulker boxes.
+* Grouped Ponder icons cycle through related items. Scroll over an icon to select an item.
+* Deployers can wax more blocks without consuming the Honeycomb Block. In `common.json` under `features.recipe`, `recipe/deploying/waxing` is enabled by default. The `create_dragons_plus:not_applicable_for_waxing` block tag excludes blocks from these recipes.
+* Bulk Washing can advance unwaxed blocks by one oxidation stage per pass. This is off by default. Enable `recipe/splashing/oxidation` under `features.recipe` in `common.json`.
