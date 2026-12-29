@@ -45,6 +45,6 @@ public final class FluidHatchFilterSlot extends HatchFilterSlot {
     @Override
     public void rotate(BlockState state, PoseStack ms) {
         super.rotate(state, ms);
-        ms.mulPose(Axis.XP.rotationDegrees(FluidHatchBlock.modelRotationX(state)));
+        ms.rotateDegrees(Axis.XP, FluidHatchBlock.modelRotationX(state));
     }
 }

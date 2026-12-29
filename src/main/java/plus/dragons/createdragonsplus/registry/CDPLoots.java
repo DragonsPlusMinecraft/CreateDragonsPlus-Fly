@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 
 /** Restores the smithing-template chance in vanilla Nether structure loot tables. */
@@ -57,7 +57,7 @@ public final class CDPLoots {
                 return;
             }
             LootPool.Builder pool = LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1.0F))
+                    .setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(CDPItems.BLAZE_UPGRADE_SMITHING_TEMPLATE.get()).setWeight(1));
             if (totalWeight > 1) {
                 pool.add(EmptyLootItem.emptyItem().setWeight(totalWeight - 1));

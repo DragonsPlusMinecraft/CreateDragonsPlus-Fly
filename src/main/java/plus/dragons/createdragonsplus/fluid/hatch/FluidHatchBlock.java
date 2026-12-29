@@ -18,7 +18,6 @@
 
 package plus.dragons.createdragonsplus.fluid.hatch;
 
-import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.AllItemTags;
 import com.zurrtum.create.AllShapes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -45,6 +44,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -73,8 +73,6 @@ import plus.dragons.createdragonsplus.registry.CDPBlockEntities;
 
 public final class FluidHatchBlock extends HorizontalDirectionalBlock
         implements IBE<FluidHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock, TransformableBlock {
-    public static final MapCodec<FluidHatchBlock> CODEC = simpleCodec(FluidHatchBlock::new);
-
     public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
     private static final VoxelShaper SHAPES = VoxelShaper.forDirectional(AllShapes.ITEM_HATCH.get(Direction.SOUTH), Direction.SOUTH);
     private static final VoxelShaper FLOOR = VoxelShaper.forHorizontal(SHAPES.get(Direction.UP), Direction.NORTH);
@@ -315,7 +313,7 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
         if (consumedStack.isEmpty()) {
             player.setItemInHand(hand, result);
         } else {
-            player.getInventory().placeItemBackInInventory(result);
+            player.getInventory().placeItemBackInInventory(result, Prediction.SERVER_ONLY);
         }
     }
 
@@ -368,11 +366,6 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     private record Transfer(long amount, boolean tankToItem) {}

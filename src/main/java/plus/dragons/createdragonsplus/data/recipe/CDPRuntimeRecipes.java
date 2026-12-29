@@ -19,6 +19,8 @@
 package plus.dragons.createdragonsplus.data.recipe;
 
 import com.zurrtum.create.AllRecipeTypes;
+import com.zurrtum.create.content.kinetics.mixer.PotionRecipe;
+import com.zurrtum.create.content.processing.recipe.HeatCondition;
 import java.util.HashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -27,8 +29,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 import plus.dragons.createdragonsplus.config.CDPConfig;
+import plus.dragons.createdragonsplus.fluid.FluidUnits;
+import plus.dragons.createdragonsplus.registry.CDPFluids;
 import plus.dragons.createdragonsplus.registry.CDPTags;
 
 public final class CDPRuntimeRecipes {
@@ -46,6 +51,9 @@ public final class CDPRuntimeRecipes {
 
     private static void update(UpdateRecipesEvent event) {
         var features = CDPConfig.features();
+        if (features.generateAutomaticBrewingRecipeForDragonBreathFluid.get()) {
+            addDragonBreathRecipes(event);
+        }
         boolean polished = features.generateSandPaperPolishingRecipeForPolishedBlocks.get();
         boolean deoxidize = features.generateSandPaperPolishingRecipeForOxidizedBlocks.get();
         boolean unwax = features.generateSandPaperPolishingRecipeForWaxedBlocks.get();
@@ -100,5 +108,26 @@ public final class CDPRuntimeRecipes {
                 .require(input).require(Items.HONEYCOMB_BLOCK).toolNotConsumed().output(output).build());
         washing.generate(event, (id, input, output) -> CreateRecipeBuilders.splashing(id)
                 .require(input).output(output).build());
+    }
+
+    private static void addDragonBreathRecipes(UpdateRecipesEvent event) {
+        for (var holder : event.getRecipes(AllRecipeTypes.POTION)) {
+            if (!(holder.value() instanceof PotionRecipe potion)
+                    || !potion.ingredient().acceptsItem(Items.DRAGON_BREATH.builtInRegistryHolder())) {
+                continue;
+            }
+            Identifier source = holder.id().identifier();
+            Identifier id = CreateDragonsPlus.id("potion_mixing/" + source.getNamespace() + "/"
+                    + source.getPath() + "_using_dragon_breath_fluid");
+            if (event.getRecipe(id).isPresent()) {
+                continue;
+            }
+            event.addRecipe(CreateRecipeBuilders.mixing(id)
+                    .require(potion.fluidIngredient())
+                    .require(CDPFluids.DRAGON_BREATH.getSource(), Math.toIntExact(FluidUnits.QUARTER_BUCKET))
+                    .requiresHeat(HeatCondition.HEATED)
+                    .output(potion.result())
+                    .build());
+        }
     }
 }

@@ -536,7 +536,7 @@ public final class CDPCoreDataProvider implements DataProvider {
                         "minecraft:inventory_changed"));
         criteria.add(
                 "has_the_recipe",
-                object("conditions", object("recipe", recipe), "trigger", "minecraft:recipe_unlocked"));
+                object("conditions", object("recipes", recipe), "trigger", "minecraft:recipe_unlocked"));
         JsonObject advancement = withFeature(feature);
         advancement.add("criteria", criteria);
         advancement.add("requirements", array(array("has_the_recipe", itemCriterion)));

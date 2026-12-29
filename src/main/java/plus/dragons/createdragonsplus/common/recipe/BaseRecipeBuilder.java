@@ -61,6 +61,10 @@ public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecip
         return null;
     }
 
+    protected @Nullable AdvancementHolder buildAdvancement(RecipeOutput output) {
+        return buildAdvancement();
+    }
+
     public @Nullable String getDirectory() {
         return directory;
     }
@@ -80,7 +84,7 @@ public abstract class BaseRecipeBuilder<R extends Recipe<?>, B extends BaseRecip
 
     public void build(RecipeOutput output) {
         RecipeHolder<R> holder = build();
-        export(output, outputId(holder.id().identifier()), holder.value(), buildAdvancement());
+        export(output, outputId(holder.id().identifier()), holder.value(), buildAdvancement(output));
     }
 
     protected final void export(RecipeOutput output, Identifier identifier, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {

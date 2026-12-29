@@ -1,6 +1,6 @@
 # Create: Dragons Plus — Create-Fly
 
-Create: Dragons Plus is a shared library for DragonsPlusMinecraft Create add-ons. This fork targets **Minecraft 26.2**, **Fabric**, and [Create-Fly](https://modrinth.com/mod/create-fly) `6.0.9-3`.
+Create: Dragons Plus is a shared library for DragonsPlusMinecraft Create add-ons. This fork targets **Minecraft 26.3**, **Fabric**, and [Create-Fly](https://modrinth.com/mod/create-fly) `6.0.9-3`.
 
 The active source is [MarbleGateKeeper/CreateDragonsPlus-Fly](https://github.com/MarbleGateKeeper/CreateDragonsPlus-Fly). Optional mod integrations from the NeoForge project are outside this Fabric port.
 
@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("plus.dragons.createdragonsplus:create-dragons-plus-fly-26.2:${create_dragons_plus_version}")
+    implementation("plus.dragons.createdragonsplus:create-dragons-plus-fly-26.3:${create_dragons_plus_version}")
 }
 ```
 

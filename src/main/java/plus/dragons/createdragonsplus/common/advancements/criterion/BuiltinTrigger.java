@@ -21,10 +21,11 @@ package plus.dragons.createdragonsplus.common.advancements.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
-import net.minecraft.advancements.predicates.ContextAwarePredicate;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger.SimpleInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /** A small trigger that can be awarded directly by library consumers. */
 public class BuiltinTrigger extends SimpleCriterionTrigger<BuiltinTrigger> implements SimpleInstance {
@@ -40,7 +41,7 @@ public class BuiltinTrigger extends SimpleCriterionTrigger<BuiltinTrigger> imple
     }
 
     @Override
-    public Optional<ContextAwarePredicate> player() {
+    public Optional<Holder<LootItemCondition>> player() {
         return Optional.empty();
     }
 }

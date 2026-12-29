@@ -94,6 +94,7 @@ dependencies {
 
     clientCompileOnly "maven.modrinth:jei:${jei_version}"
     clientRuntimeOnly "maven.modrinth:jei:${jei_version}"
+    clientRuntimeOnly "maven.modrinth:mezzconfig:${mezz_config_version_id}"
 
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
 

@@ -27,9 +27,13 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.PlaceholderLookupProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
@@ -88,9 +92,18 @@ public abstract class VanillaRecipeBuilder<R extends Recipe<?>, B extends Vanill
 
     @Override
     public AdvancementHolder buildAdvancement() {
+        var lookups = new PlaceholderLookupProvider(RegistryAccess.EMPTY);
+        return buildAdvancement(Advancement.Builder.recipeAdvancement(), lookups.lookupOrThrow(Registries.RECIPE));
+    }
+
+    @Override
+    protected AdvancementHolder buildAdvancement(RecipeOutput output) {
+        return buildAdvancement(output.advancement(), output.lookup(Registries.RECIPE));
+    }
+
+    private AdvancementHolder buildAdvancement(Advancement.Builder advancement, HolderGetter<Recipe<?>> recipes) {
         var key = ResourceKey.create(Registries.RECIPE, outputId(recipeId()));
-        var advancement = Advancement.Builder.recipeAdvancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+        advancement.addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipes.getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR);
         criteria.forEach(advancement::addCriterion);

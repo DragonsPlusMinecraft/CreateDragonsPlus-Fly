@@ -19,12 +19,14 @@
 package plus.dragons.createdragonsplus.client.fluid;
 
 import com.zurrtum.create.client.AllFluidConfigs;
+import com.zurrtum.create.client.infrastructure.fluid.FogDistanceSupplier;
+import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.Nullable;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
 import plus.dragons.createdragonsplus.api.registry.CDPFluidEntry;
@@ -61,29 +63,24 @@ public final class CDPFluidRenderers {
     }
 
     private static void register(
-            CDPFluidEntry<? extends Fluid> entry,
+            CDPFluidEntry<FlowableFluid> entry,
             Identifier stillTexture,
             Identifier flowingTexture,
             @Nullable Integer tintColor,
             int fogColor,
-            java.util.function.Supplier<Float> fogDistance) {
-        Fluid source = entry.getSource();
-        Fluid flowing = entry.getFlowing();
+            FogDistanceSupplier fogDistance) {
+        FlowableFluid source = entry.getSource();
         BlockTintSource tint = tintColor == null ? null : state -> 0xFF000000 | tintColor;
         FluidModel.Unbaked model = new FluidModel.Unbaked(
                 new Material(stillTexture, true),
                 new Material(flowingTexture, true),
                 null,
                 tint);
-        FluidRenderingRegistry.register(source, flowing, model);
+        FluidRenderingRegistry.register(source, entry.getFlowing(), model);
 
-        AllFluidConfigs.FOG_COLOR.put(source, fogColor);
-        AllFluidConfigs.FOG_COLOR.put(flowing, fogColor);
-        AllFluidConfigs.FOG_DISTANCE.put(source, fogDistance::get);
-        AllFluidConfigs.FOG_DISTANCE.put(flowing, fogDistance::get);
+        AllFluidConfigs.fog(source, ARGB.vector3fFromRGB24(fogColor), fogDistance);
         if (tintColor != null) {
-            AllFluidConfigs.TINT.put(source, (fluid, components) -> 0xFF000000 | tintColor);
-            AllFluidConfigs.TINT.put(flowing, (fluid, components) -> 0xFF000000 | tintColor);
+            AllFluidConfigs.tint(source, (fluid, components) -> 0xFF000000 | tintColor);
         }
     }
 }

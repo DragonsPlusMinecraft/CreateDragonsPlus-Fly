@@ -145,11 +145,16 @@ public abstract class CDPAdvancement {
             mcBuilder.addCriterion(Integer.toString(i), createBuilder.criteria.get(i).apply(registries));
         }
 
-        var icon = createBuilder.func == null ? createBuilder.icon : createBuilder.func.apply(registries);
-        mcBuilder.display(ItemStackTemplate.fromNonEmptyStack(icon), Component.translatable(titleKey()),
-                Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
-                id.equals("root") ? getBackground() : null, createBuilder.type.advancementType, createBuilder.type.toast,
-                createBuilder.type.announce, createBuilder.type.hide);
+        var icon = ItemStackTemplate.fromNonEmptyStack(createBuilder.func == null ? createBuilder.icon : createBuilder.func.apply(registries));
+        var title = Component.translatable(titleKey());
+        var description = Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213));
+        var type = createBuilder.type;
+        var background = id.equals("root") ? getBackground() : null;
+        if (background != null) {
+            mcBuilder.rootDisplay(icon, title, description, background, type.advancementType, type.toast, type.announce, type.hide);
+        } else {
+            mcBuilder.display(icon, title, description, type.advancementType, type.toast, type.announce, type.hide);
+        }
 
         return mcBuilder.build(asResource(id));
     }
@@ -225,7 +230,7 @@ public abstract class CDPAdvancement {
         }
 
         public CDPAdvancement.Builder whenBlockPlaced(Block block) {
-            return externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+            return deferred(lookups -> ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(lookups.lookupOrThrow(Registries.BLOCK), block));
         }
 
         public CDPAdvancement.Builder whenIconCollected() {

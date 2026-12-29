@@ -22,6 +22,7 @@ import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,12 +35,13 @@ import plus.dragons.createdragonsplus.registry.CDPItemAttributes;
 public abstract class ReloadableServerResourcesMixin {
     @Shadow
     @Final
+    @Mutable
     private RecipeManager recipes;
 
     @Inject(method = "updateComponentsAndStaticRegistryTags()V", at = @At("TAIL"))
     private void createDragonsPlus$afterStaticTagsUpdated(CallbackInfo callbackInfo) {
         CDPColoringCatalysts.applyAfterTags();
-        UpdateRecipesEvent.fire(recipes);
+        recipes = UpdateRecipesEvent.fire(recipes);
         CDPItemAttributes.recreateCache();
     }
 }

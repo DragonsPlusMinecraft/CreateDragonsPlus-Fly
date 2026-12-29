@@ -26,7 +26,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import plus.dragons.createdragonsplus.mixin.minecraft.RecipeManagerAccessor;
 
 /** Selects the live server recipe map or Fabric's synchronized client recipe view. */
 public final class CDPRecipeAccess {
@@ -43,7 +42,7 @@ public final class CDPRecipeAccess {
     public static <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> getAll(
             Level level, RecipeType<T> type) {
         if (level instanceof ServerLevel serverLevel) {
-            return ((RecipeManagerAccessor) serverLevel.recipeAccess()).createDragonsPlus$getRecipes().byType(type);
+            return serverLevel.recipeAccess().getAllOfType(type);
         }
         return level.recipeAccess().getSynchronizedRecipes().getAllOfType(type);
     }

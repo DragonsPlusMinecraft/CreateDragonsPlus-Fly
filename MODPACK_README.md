@@ -1,13 +1,13 @@
 # Modpack and datapack notes
 
-This Create-Fly fork targets Minecraft 26.2 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
+This Create-Fly fork targets Minecraft 26.3 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
 
 ## Required mods
 
 - Fabric Loader 0.20.1 or newer
-- Fabric API 0.161.2 for Minecraft 26.2 or newer
+- Fabric API 0.170.0 for Minecraft 26.3 or newer
 - Create-Fly 6.0.9-3 (`>=6.0.9-3 <6.1.0`)
-- JEI 30.42.0.236 is optional but supported
+- JEI 31.24.0.132 is optional. If you install it, also install [MezzConfig 0.7.6 for Fabric 26.3](https://modrinth.com/mod/mezzconfig/version/MzGKWwYI).
 
 ## Configuration
 

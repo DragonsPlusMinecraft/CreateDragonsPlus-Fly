@@ -18,22 +18,25 @@
 
 package plus.dragons.createdragonsplus.common.recipe;
 
+import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.RegistrationInfo;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
-import plus.dragons.createdragonsplus.mixin.minecraft.RecipeManagerAccessor;
 
 /** Fired on the logical server after static registry tags have been rebound for a data-pack reload. */
 public final class UpdateRecipesEvent {
@@ -46,6 +49,7 @@ public final class UpdateRecipesEvent {
     private final RecipeManager recipeManager;
     private final LinkedHashMap<ResourceKey<Recipe<?>>, RecipeHolder<?>> recipes;
     private int added;
+    private int replaced;
     private int removed;
 
     private UpdateRecipesEvent(RecipeManager recipeManager) {
@@ -72,8 +76,11 @@ public final class UpdateRecipesEvent {
     }
 
     public void addRecipe(RecipeHolder<?> recipe) {
-        if (recipes.put(recipe.id(), recipe) == null) {
+        var previous = recipes.put(recipe.id(), recipe);
+        if (previous == null) {
             added++;
+        } else if (previous.value() != recipe.value()) {
+            replaced++;
         }
     }
 
@@ -91,12 +98,18 @@ public final class UpdateRecipesEvent {
         return Map.copyOf(recipes);
     }
 
-    public static void fire(RecipeManager recipeManager) {
+    public static RecipeManager fire(RecipeManager recipeManager) {
         UpdateRecipesEvent event = new UpdateRecipesEvent(recipeManager);
         EVENT.invoker().updateRecipes(event);
-        ((RecipeManagerAccessor) recipeManager).createDragonsPlus$setRecipes(RecipeMap.create(event.recipes.values()));
-        CreateDragonsPlus.LOGGER.debug(
-                "Updated RecipeMap with {} additions and {} removals", event.added, event.removed);
+        if (event.added == 0 && event.replaced == 0 && event.removed == 0) {
+            return recipeManager;
+        }
+        // RecipeManager uses registry iteration order to break ties between matching recipes.
+        var registry = new MappedRegistry<>(Registries.RECIPE, Lifecycle.stable());
+        event.recipes.forEach((id, holder) -> registry.register(id, holder.value(), RegistrationInfo.BUILT_IN));
+        CreateDragonsPlus.LOGGER.debug("Updated recipe manager with {} additions, {} replacements and {} removals",
+                event.added, event.replaced, event.removed);
+        return new RecipeManager(new RegistryAccess.ImmutableRegistryAccess(List.of(registry.freeze())));
     }
 
     @FunctionalInterface
