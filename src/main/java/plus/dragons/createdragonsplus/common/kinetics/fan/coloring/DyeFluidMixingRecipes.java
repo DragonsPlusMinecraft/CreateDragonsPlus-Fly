@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.common.kinetics.fan.coloring;
 
 import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
+import com.zurrtum.create.content.processing.basin.BasinInput;
 import com.zurrtum.create.content.processing.basin.BasinRecipe;
 import com.zurrtum.create.content.processing.recipe.HeatCondition;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
@@ -26,6 +27,7 @@ import com.zurrtum.create.content.processing.recipe.SizedIngredient;
 import com.zurrtum.create.foundation.fluid.FluidIngredient;
 import com.zurrtum.create.foundation.fluid.FluidStackIngredient;
 import com.zurrtum.create.foundation.fluid.FluidTagIngredient;
+import com.zurrtum.create.infrastructure.items.ItemInventory;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -35,6 +37,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -50,6 +53,8 @@ import plus.dragons.createdragonsplus.registry.CDPFanProcessingTypes;
 import plus.dragons.createdragonsplus.registry.CDPFluids;
 
 public final class DyeFluidMixingRecipes {
+    // Create Fly puts the nine output slots immediately after the nine inputs.
+    public static final int INPUT_SLOTS = 9;
     private static final int BATCH_SIZE = 4;
     private static final int BATCH_AMOUNT = (int) FluidUnits.QUARTER_BUCKET * BATCH_SIZE / 8;
     private static final int MAX_OUTPUTS = 4;
@@ -106,6 +111,39 @@ public final class DyeFluidMixingRecipes {
 
     public static boolean isDyeRecipe(MixingRecipe recipe) {
         return !recipe.ingredients().isEmpty() && recipe.ingredients().getFirst() instanceof DyeIngredient;
+    }
+
+    /** Restrict both matching and consumption to the basin inputs. Outputs still go to the original basin. */
+    public static BasinInput inputsFor(MixingRecipe recipe, BasinInput input) {
+        if (!isDyeRecipe(recipe)) {
+            return input;
+        }
+        return new BasinInput(input.filter(), input.heat(), input.blockEntity().inputTank.getCapability(),
+                new InputSlots(input.items()), input.random(), input.blockEntity());
+    }
+
+    private record InputSlots(Container items) implements ItemInventory {
+        @Override
+        public int getContainerSize() {
+            return Math.min(INPUT_SLOTS, items.getContainerSize());
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            return slot >= getContainerSize() ? ItemStack.EMPTY : items.getItem(slot);
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            if (slot < getContainerSize()) {
+                items.setItem(slot, stack);
+            }
+        }
+
+        @Override
+        public void setChanged() {
+            items.setChanged();
+        }
     }
 
     public static Optional<Identifier> getJeiRecipeColor(BasinRecipe recipe) {

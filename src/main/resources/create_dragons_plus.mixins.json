@@ -10,6 +10,7 @@
     "create.BlockEntityBehaviourMixin",
     "create.ContraptionMixin",
     "create.FluidFillingBehaviourMixin",
+    "create.MixingRecipeMixin",
     "create.OpenEndedPipeMixin",
     "create.OpenEndFluidHandlerMixin",
     "create.PotionRecipeMixin",
