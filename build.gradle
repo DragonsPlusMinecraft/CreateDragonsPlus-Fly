@@ -133,6 +133,13 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
+    workingDir layout.buildDirectory
+    // Create-Fly 6.0.9-3 builds IPlacementHelper.ID with null property arrays during bootstrap.
+    jvmArgs '-da:net.minecraft.world.level.block.state.StateHolder'
+}
+
+tasks.withType(Jar).configureEach {
+    includeEmptyDirs = false
 }
 
 tasks.named('jar', Jar).configure {

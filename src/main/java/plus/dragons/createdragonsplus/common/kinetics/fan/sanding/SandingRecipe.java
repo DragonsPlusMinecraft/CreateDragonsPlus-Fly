@@ -59,7 +59,7 @@ public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ing
     public static RecipeHolder<SandingRecipe> convertSandPaperPolishing(RecipeHolder<SandPaperPolishingRecipe> original) {
         return builder(original.id().identifier().withSuffix("_as_sanding"))
                 .require(original.value().ingredient())
-                .output(new ProcessingOutput(original.value().result()))
+                .output(original.value().result().create())
                 .build();
     }
 

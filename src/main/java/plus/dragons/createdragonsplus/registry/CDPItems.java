@@ -76,7 +76,7 @@ public final class CDPItems {
 
         rareBlazePackage = register(
                 RARE_BLAZE_PACKAGE.getId(),
-                PackageItem.styled(new PackageStyle(
+                properties -> new PackageItem(properties, new PackageStyle(
                         CreateDragonsPlus.ID, "rare_blaze", 12, 10, 21.0F, true)),
                 new Item.Properties()
                         .stacksTo(1)
@@ -84,7 +84,7 @@ public final class CDPItems {
                         .overrideDescription("item.create.rare_package"));
         rareMarbleGatePackage = register(
                 RARE_MARBLE_GATE_PACKAGE.getId(),
-                PackageItem.styled(new PackageStyle(
+                properties -> new PackageItem(properties, new PackageStyle(
                         CreateDragonsPlus.ID, "rare_marble_gate", 12, 10, 21.0F, true)),
                 new Item.Properties().stacksTo(1).overrideDescription("item.create.rare_package"));
         blazeUpgradeSmithingTemplate = register(

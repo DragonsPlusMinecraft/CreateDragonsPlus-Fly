@@ -51,7 +51,7 @@ class FanRecipeCodecTest {
     static void bootstrapRegistries() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (var item : List.of(Items.PACKED_ICE, Items.ICE, Items.LIME_WOOL, Items.WHITE_WOOL)) {
+        for (var item : List.of(Items.PACKED_ICE, Items.ICE, Items.WOOL.lime(), Items.WOOL.white())) {
             if (!item.builtInRegistryHolder().areComponentsBound()) {
                 item.builtInRegistryHolder().bindComponents(DataComponentMap.EMPTY);
             }
@@ -78,8 +78,8 @@ class FanRecipeCodecTest {
     @Test
     void coloringCodecPreservesJsonContract() {
         var expected = new ColoringRecipe(
-                List.of(new ProcessingOutput(Items.LIME_WOOL.getDefaultInstance())),
-                List.of(Ingredient.of(Items.WHITE_WOOL)),
+                List.of(new ProcessingOutput(Items.WOOL.lime().getDefaultInstance())),
+                List.of(Ingredient.of(Items.WOOL.white())),
                 Identifier.withDefaultNamespace("lime"),
                 ColoringRecipe.DEFAULT_DYE_FLUID_AMOUNT);
         var json = ColoringRecipe.Serializer.CODEC
@@ -97,7 +97,7 @@ class FanRecipeCodecTest {
     @Test
     void explicitDyeAmountOverridesAutomaticCostAndSurvivesSerialization() {
         var builder = ColoringRecipe.builder(Identifier.parse("example:lime_wool"), Identifier.withDefaultNamespace("lime"))
-                .require(Items.WHITE_WOOL).output(Items.LIME_WOOL);
+                .require(Items.WOOL.white()).output(Items.WOOL.lime());
         var codec = ColoringRecipe.Serializer.CODEC.codec();
         var json = codec.encodeStart(registryOps, builder.dyeFluidAmount(8100).build().value()).getOrThrow();
         assertEquals(8100, codec.parse(registryOps, json).getOrThrow().dyeFluidAmount());
@@ -107,13 +107,13 @@ class FanRecipeCodecTest {
 
     @Test
     void exactInputsIgnoreCountButDistinguishComponentChanges() {
-        var stack = new ItemStack(Items.WHITE_WOOL, 4);
+        var stack = new ItemStack(Items.WOOL.white(), 4);
         var plain = new ExactStackIngredient(stack);
         assertTrue(plain.test(stack.copyWithCount(1)));
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named wool"));
         assertFalse(plain.test(stack));
         var named = new ExactStackIngredient(stack);
         assertTrue(named.test(stack.copyWithCount(2)));
-        assertFalse(named.test(new ItemStack(Items.WHITE_WOOL)));
+        assertFalse(named.test(new ItemStack(Items.WOOL.white())));
     }
 }

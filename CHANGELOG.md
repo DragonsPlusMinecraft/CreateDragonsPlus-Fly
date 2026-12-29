@@ -1,4 +1,4 @@
-## Create: Dragons Plus 1.11.10 — Minecraft 26.1.2
+## Create: Dragons Plus 1.11.10 — Minecraft 26.2
 
 ### Fixed
 

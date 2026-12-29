@@ -35,7 +35,7 @@ import net.minecraft.tags.TagKey;
 public class TagRegistry<T> {
     protected final String namespace;
     protected final ResourceKey<? extends Registry<T>> registry;
-    private final Map<TagKey<T>, List<Consumer<TagAppender<ResourceKey<T>, T>>>> entries = new LinkedHashMap<>();
+    private final Map<TagKey<T>, List<Consumer<TagAppender<T>>>> entries = new LinkedHashMap<>();
     private final Map<TagKey<T>, String> localizations = new LinkedHashMap<>();
 
     public TagRegistry(String namespace, ResourceKey<? extends Registry<T>> registry) {
@@ -53,7 +53,7 @@ public class TagRegistry<T> {
         return tag;
     }
 
-    protected final void append(TagKey<T> tag, Consumer<TagAppender<ResourceKey<T>, T>> action) {
+    protected final void append(TagKey<T> tag, Consumer<TagAppender<T>> action) {
         entries.computeIfAbsent(tag, ignored -> new ArrayList<>()).add(action);
     }
 
@@ -73,7 +73,7 @@ public class TagRegistry<T> {
         append(tag, appender -> appender.addOptionalTag(TagKey.create(registry, value)));
     }
 
-    public void generate(Function<TagKey<T>, TagAppender<ResourceKey<T>, T>> provider) {
+    public void generate(Function<TagKey<T>, TagAppender<T>> provider) {
         entries.forEach((tag, contributions) -> {
             var appender = provider.apply(tag);
             contributions.forEach(contribution -> contribution.accept(appender));

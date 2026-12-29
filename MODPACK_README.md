@@ -1,13 +1,13 @@
 # Modpack and datapack notes
 
-This Create-Fly fork targets Minecraft 26.1.2 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
+This Create-Fly fork targets Minecraft 26.2 and currently ships the core Create: Dragons Plus features only. Optional integrations from the NeoForge release are not included.
 
 ## Required mods
 
-- Fabric Loader 0.19.3 or newer
-- Fabric API 0.155.2 for Minecraft 26.1.2 or newer
-- Create-Fly 6.0.9-4 (`>=6.0.9-4 <6.1.0`)
-- JEI 29.6.2.38 is optional but supported
+- Fabric Loader 0.20.1 or newer
+- Fabric API 0.161.2 for Minecraft 26.2 or newer
+- Create-Fly 6.0.9-3 (`>=6.0.9-3 <6.1.0`)
+- JEI 30.42.0.236 is optional but supported
 
 ## Configuration
 
@@ -39,7 +39,7 @@ The common configuration controls feature availability, the server configuration
 ### Blocks
 
 - `create_dragons_plus:passive_block_freezers` contains Bulk Freezing catalysts.
-- `create_dragons_plus:fan_processing_catalysts/sanding` contains Bulk Sanding catalysts and keeps the 26.1 convention tag `c:sands`.
+- `create_dragons_plus:fan_processing_catalysts/sanding` contains Bulk Sanding catalysts and uses the convention tag `c:sands`.
 - `create_dragons_plus:fan_processing_catalysts/ending` contains Bulk Ending catalysts.
 - `create_dragons_plus:not_applicable_for_polishing` excludes blocks from automatic polished-block matching.
 - `create_dragons_plus:not_applicable_for_waxing` excludes blocks from generated Deployer waxing recipes.
